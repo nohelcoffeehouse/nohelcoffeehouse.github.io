@@ -1,0 +1,1693 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#5a3e50">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Club Nohel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* Paleta de Nohel: 1) violeta (fondo y principal) · 2) marrón del logo · 3) crema (letras y recuadros) */
+  :root{
+    --violeta:#5a3e50; --violeta-osc:#432c3b; --marron:#b69e86; --crema-n:#e6d9c4;
+    --radio:16px; --ok:#2e6b45; --error:#a33b2c;
+    /* sobre el fondo violeta */
+    --texto:var(--crema-n); --gris:rgba(230,217,196,.72); --linea:rgba(230,217,196,.28);
+  }
+  /* dentro de recuadros crema, los textos pasan a violeta */
+  .card,.hoja,.aviso,.toast{--texto:var(--violeta); --gris:rgba(90,62,80,.72); --linea:rgba(90,62,80,.18); color:var(--violeta)}
+  .hero{--texto:var(--violeta); --gris:rgba(67,44,59,.75); --linea:rgba(67,44,59,.2)}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--violeta);color:var(--crema-n);font-family:Inter,system-ui,sans-serif;font-size:16px;-webkit-font-smoothing:antialiased}
+  h1,h2,h3{font-family:"Josefin Sans",Inter,sans-serif;font-weight:700;margin:0;letter-spacing:.01em}
+  h3{font-size:20px}
+  button,input,select,textarea{font:inherit;color:inherit}
+  a{color:inherit}
+  .wrap{max-width:520px;margin:0 auto;padding:16px 16px 96px}
+  .demo-banner{background:var(--marron);color:var(--violeta-osc);font-weight:600;font-size:13px;text-align:center;padding:6px 12px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:8px 0 16px}
+  .marca{display:flex;flex-direction:column;align-items:center;gap:4px}
+  .marca img{height:42px;width:auto;display:block}
+  .marca small{font-weight:600;font-size:11px;color:var(--gris);letter-spacing:.14em;text-transform:uppercase}
+  .link{background:none;border:0;color:var(--marron);font-weight:600;padding:6px 0;cursor:pointer;text-decoration:none}
+  .card .link,.hoja .link,.aviso .link{color:var(--violeta);text-decoration:underline;text-underline-offset:3px}
+  .card{background:var(--crema-n);border:0;border-radius:var(--radio);padding:18px;margin-bottom:14px}
+  .hero{background:var(--marron);color:var(--violeta-osc);border:0;position:relative;overflow:hidden}
+  .hero::after{content:"";position:absolute;right:-50px;top:-50px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(230,217,196,.55),transparent 70%)}
+  .hero .saludo{font-size:14px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:8px;position:relative;z-index:1}
+  .hero .puntos{font-family:"Josefin Sans",Inter,sans-serif;font-size:60px;font-weight:700;line-height:1;margin:12px 0 2px}
+  .hero .puntos span{font-family:Inter;font-size:18px;font-weight:500;opacity:.8;margin-left:6px}
+  .nivel-chip{background:var(--violeta);color:var(--crema-n);font-weight:700;font-size:12px;padding:5px 11px;border-radius:999px;letter-spacing:.06em;text-transform:uppercase}
+  .dni-chip{margin-top:16px;background:rgba(90,62,80,.14);border-radius:12px;padding:10px 12px;font-size:14px}
+  .dni-chip b{font-size:18px;letter-spacing:.04em}
+  .aviso{background:var(--crema-n);border-left:6px solid var(--marron);border-radius:var(--radio);padding:14px 16px;margin-bottom:14px;font-size:15px;line-height:1.4;display:flex;gap:12px;align-items:flex-start}
+  .aviso .e{font-size:24px;line-height:1}
+  .aviso b{display:block;margin-bottom:2px}
+  .aviso.cumple{border-left-color:#c98b7a}
+  .aviso.doble{border-left-color:var(--marron)}
+  .aviso.vuelta{border-left-color:var(--violeta)}
+  .aviso .btn{margin-top:10px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;border-radius:12px;padding:14px 16px;font-weight:700;cursor:pointer;background:var(--marron);color:var(--violeta-osc);text-decoration:none}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.sec{background:transparent;color:var(--texto);border:1.5px solid var(--linea)}
+  .btn.caramelo{background:var(--violeta);color:var(--crema-n)}
+  .card .btn:not(.sec):not(.caramelo):not(.wa):not(.google),.hoja .btn:not(.sec):not(.caramelo):not(.wa):not(.google){background:var(--violeta);color:var(--crema-n)}
+  .wrap > .btn.caramelo{background:var(--marron);color:var(--violeta-osc)}
+  .btn.wa{background:#1f8f4e;color:#fff}
+  .btn.google{background:#fff;color:#1f1f1f;border:0}
+  .btn.chico{width:auto;padding:8px 12px;font-size:14px;border-radius:10px}
+  label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
+  input,select,textarea{width:100%;padding:13px 14px;border:1.5px solid rgba(90,62,80,.25);border-radius:12px;background:#f5eee2;color:var(--violeta-osc);outline:none}
+  input::placeholder,textarea::placeholder{color:rgba(90,62,80,.5)}
+  textarea{min-height:90px;resize:vertical}
+  input:focus,select:focus,textarea:focus{border-color:var(--violeta)}
+  input:disabled{opacity:.6}
+  .ayuda{font-size:13px;color:var(--gris);margin-top:6px;line-height:1.4}
+  .err{color:var(--error);font-size:14px;margin-top:10px;min-height:1em;font-weight:600}
+  .tabs{display:flex;gap:6px;overflow-x:auto;margin:0 -16px 14px;padding:0 16px;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:none;border:1.5px solid rgba(230,217,196,.35);background:transparent;color:var(--crema-n);border-radius:999px;padding:8px 14px;font-weight:600;font-size:14px;cursor:pointer}
+  .tab.on{background:var(--crema-n);color:var(--violeta);border-color:var(--crema-n)}
+  .item{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--linea)}
+  .item:first-of-type{border-top:0;padding-top:0}
+  .item .ico{flex:none;width:44px;height:44px;border-radius:12px;background:rgba(90,62,80,.08);display:grid;place-items:center;font-size:22px}
+  .item .info{flex:1;min-width:0}
+  .item .nom{font-weight:700}
+  .item .desc{font-size:14px;color:var(--gris);margin-top:2px}
+  .item .costo{flex:none;font-weight:800;color:var(--violeta);white-space:nowrap}
+  .barra{height:7px;border-radius:7px;background:rgba(90,62,80,.15);margin-top:10px;overflow:hidden}
+  .barra i{display:block;height:100%;background:var(--violeta);border-radius:7px}
+  .estado{font-size:13px;margin-top:6px;color:var(--gris)}
+  .estado.ya{color:var(--ok);font-weight:700}
+  .mov{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--linea);font-size:15px}
+  .mov:first-child{border-top:0;padding-top:0}
+  .mov small{display:block;color:var(--gris);font-size:13px;margin-top:2px}
+  .mas{color:var(--ok);font-weight:800;white-space:nowrap}
+  .menos{color:var(--error);font-weight:800;white-space:nowrap}
+  .cero{color:var(--gris);font-weight:600;white-space:nowrap;font-size:13px}
+  .vacio{color:var(--gris);text-align:center;padding:18px 0;font-size:15px}
+  .cliente-box{background:rgba(90,62,80,.08);border-radius:12px;padding:12px 14px;margin-top:14px;line-height:1.5}
+  .cliente-box b{font-size:17px}
+  .fila{display:flex;gap:10px}
+  .fila>*{flex:1}
+  .pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(90,62,80,.1);color:var(--violeta)}
+  .pill.ok{background:var(--violeta);color:var(--crema-n)}
+  .center{text-align:center}
+  .login-hero{text-align:center;padding:40px 8px 24px}
+  .login-hero .logo{width:270px;max-width:80%;height:auto;display:block;margin:0 auto 24px}
+  .club{font-family:"Josefin Sans",Inter,sans-serif;font-weight:700;color:var(--marron);text-transform:uppercase;letter-spacing:.42em;line-height:1}
+  .login-hero .club{font-size:26px;margin:0 0 14px;padding-left:.42em}
+  .marca .club{font-size:12px;margin:0 0 2px;letter-spacing:.4em}
+  .login-hero p{color:var(--gris);margin:0 auto;max-width:340px;line-height:1.5}
+  .pasos{display:grid;gap:12px;margin:4px 0 22px}
+  .paso{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.4}
+  .paso b.n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--violeta);color:var(--crema-n);display:grid;place-items:center;font-size:13px}
+  .velo{position:fixed;inset:0;background:rgba(35,20,30,.65);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+  .hoja{background:var(--crema-n);width:100%;max-width:520px;max-height:90vh;overflow:auto;border-radius:20px 20px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom))}
+  .hoja h3{margin-bottom:6px}
+  .acciones{display:grid;gap:10px;margin-top:18px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--crema-n);color:var(--violeta);font-weight:600;padding:12px 16px;border-radius:12px;font-size:15px;z-index:30;max-width:90vw;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+  .toast.error{background:var(--error);color:#fff}
+  .spinner{width:28px;height:28px;border:3px solid rgba(230,217,196,.25);border-top-color:var(--marron);border-radius:50%;animation:g 1s linear infinite;margin:80px auto}
+  @keyframes g{to{transform:rotate(360deg)}}
+  .grande{font-family:"Josefin Sans",Inter,sans-serif;font-size:34px;font-weight:700}
+  .desglose{font-size:15px;margin-top:12px;line-height:1.7}
+  .desglose div{display:flex;justify-content:space-between}
+  .niveles{display:grid;gap:10px}
+  .nivel{background:var(--crema-n);color:var(--violeta);border:2px solid transparent;border-radius:14px;padding:14px}
+  .nivel.on{border-color:var(--marron);background:#efe5d4}
+  .nivel .t{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+  .nivel p{margin:6px 0 0;font-size:14px;color:rgba(90,62,80,.75);line-height:1.4}
+  .nivel .pill.ok{background:var(--violeta);color:var(--crema-n)}
+  .codigo{font-family:"Josefin Sans",Inter,sans-serif;font-size:38px;font-weight:700;letter-spacing:.14em;text-align:center;background:rgba(90,62,80,.08);border-radius:14px;padding:14px;margin:14px 0}
+  .reglas{font-size:14px;color:var(--gris);margin:-4px 2px 14px;line-height:1.5}
+  .reglas b{color:var(--crema-n)}
+  .item .ico img{width:100%;height:100%;object-fit:cover;border-radius:12px;display:block}
+  .item .ico.grande-ico{width:64px;height:64px}
+  .foto-prev{margin:8px 0}
+  .foto-prev img{max-width:100%;max-height:220px;border-radius:12px;display:block}
+  .codigo-canje{display:inline-block;font-family:"Josefin Sans",Inter,sans-serif;font-size:28px;font-weight:700;letter-spacing:.2em;background:var(--violeta);color:var(--crema-n);padding:4px 12px;border-radius:10px;margin:6px 0}
+  .pedido{border-top:1px solid var(--linea);padding:14px 0}
+  .pedido:first-child{border-top:0;padding-top:0}
+  .rol-banner{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--marron);margin:-6px 0 12px}
+  .ocr{font-size:13px;margin-top:6px;font-weight:600}
+</style>
+</head>
+<body>
+<div id="banner"></div>
+<div class="wrap" id="app"><div class="spinner"></div></div>
+<div id="capa"></div>
+
+<script type="module">
+/* =========================================================
+   CONFIGURACIÓN
+   Pegá acá la configuración de tu proyecto de Firebase
+   (ver GUIA.md). Si se deja en null, la app corre en
+   MODO DEMO con datos de prueba guardados en el navegador.
+   ========================================================= */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCmG7ixXiP-yncYsswOjZAN5IUfgXPgS9s",
+  authDomain: "club-nohel.firebaseapp.com",
+  projectId: "club-nohel",
+  storageBucket: "club-nohel.firebasestorage.app",
+  messagingSenderId: "283233074923",
+  appId: "1:283233074923:web:3435d5d70a371da3d1c8ae"
+};
+
+const NOMBRE_LOCAL = "Nohel Coffee House";
+/* Logo de Nohel (color marrón #b69e86, fondo transparente). También está como archivo logo-nohel.png. */
+const LOGO = "data:image/png;base64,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";
+const LOGO_BLANCO = LOGO;
+const EDAD_MINIMA = 18;
+const TZ = "America/Argentina/Buenos_Aires";
+
+/* Valores por defecto: todo se puede cambiar desde Ajustes. */
+const CONFIG_BASE = {
+  pesosPorPunto: 100,
+  // Momentos especiales: en estos horarios (todos los días) y en los días de semanaExtra, cada nivel suma su "extraSemana".
+  franjas: [{desde:"08:00", hasta:"10:00"}, {desde:"13:00", hasta:"16:00"}],
+  niveles: [
+    {nombre:"Grano",   min:0,  extra:0,  extraSemana:25, regalo:""},
+    {nombre:"Tostado", min:6,  extra:10, extraSemana:35, regalo:"Upgrade de tamaño de tu café"},
+    {nombre:"Barista", min:10, extra:15, extraSemana:50, regalo:"Un café gratis"}
+  ],
+  visitaMinima: 6000,
+  semanaExtra: {desde:20, hasta:25},
+  condicionRegalo: "Válido para cafés de la carta de cafetería clásica.",
+  puntosReferido: 150,
+  diasInactivo: 30,
+  multVuelta: 1,
+  descuentoVuelta: 15,
+  whatsappLocal: "",
+  msgSemana: "¡Hola {nombre}! ☕ Esta semana en Nohel: …",
+  msgVuelta: "¡Hola {nombre}! Te extrañamos en Nohel ☕ En tu próxima visita tenés {descuento}% de descuento en toda la carta. ¡Te esperamos!",
+  msgCumple: "¡Feliz cumple, {nombre}! 🎂 En la semana de tu cumple te regalamos un café en Nohel. Y si querés festejar con nosotros, respondé este mensaje y te armamos la reserva.",
+  mails: {bienvenida:true, cumple:true, vuelta:true, premio:true, nivel:true},
+  textosMail: {},
+  urlApp: ""
+};
+/* Plantillas de los mails (los envía el servidor: ver functions/reglas.js, que tiene la misma copia).
+   Se pueden editar desde Ajustes; lo editado se guarda en config.textosMail. */
+const TEXTOS_MAIL = {
+  bienvenida: {
+    asunto: "¡Bienvenido/a al Club Nohel, {nombre}! ☕",
+    texto: "¡Qué bueno tenerte en el Club!\n\nAsí funciona: en cada compra decí tu DNI en caja o al mozo y sumás puntos ({regla}). {franjas}\n\nCon tus puntos canjeás medialunas, cafés, cookies, desayunos y más. Mirá todos los premios en la app.\n\nY si invitás a un amigo con tu código {codigo}, en su primera compra ganan {puntosReferido} puntos cada uno.\n\n¡Te esperamos!"
+  },
+  cumple: {
+    asunto: "🎂 ¡Feliz cumple, {nombre}! Te regalamos un café",
+    texto: "Se viene tu cumple y lo queremos festejar con vos.\n\nTe regalamos un café para que lo disfrutes en Nohel durante la semana de tu cumpleaños (desde 3 días antes hasta 3 días después). Solo decí tu DNI en caja.\n\n¿Querés festejar en Nohel con amigos o familia? Respondé este mail y te ayudamos a armar la reserva.\n\n¡Feliz cumple!"
+  },
+  vuelta: {
+    asunto: "{nombre}, te extrañamos ☕ Volvé con {descuento}% off",
+    texto: "Hace un tiempo que no pasás por Nohel y queremos verte de nuevo.\n\nEn tu próxima visita tenés {descuento}% de descuento en toda la carta. Decí tu DNI en caja antes de pagar para usarlo.\n\nVálido para una visita. ¡Te esperamos!"
+  },
+  premio: {
+    asunto: "¡Ya podés canjear: {premio}! 🎁",
+    texto: "Sumaste {puntos} puntos y ya te alcanza para {premio}.\n\nPedilo en caja o al mozo con tu DNI cuando quieras. Si preferís seguir juntando, mirá los demás premios en la app."
+  },
+  nivel: {
+    asunto: "{nombre}, tu resumen de {mes} en Nohel ☕",
+    texto: "¡Arrancó {mes}! Te contamos cómo venís en el Club Nohel y todo lo que tenés para disfrutar este mes."
+  }
+};
+const VARIABLES_MAIL = "{nombre} {codigo} {regla} {franjas} {puntosReferido} {descuento} {premio} {puntos} {nivel} {mes} {mesAnterior} {visitas} {condicion} {visitaMinima}";
+const AVISOS = [
+  ["bienvenida","Bienvenida","Apenas se registra."],
+  ["cumple","Cumpleaños","3 días antes del cumple, una vez por año."],
+  ["vuelta","Te extrañamos","Cuando pasan los días sin venir que pusiste arriba."],
+  ["premio","Premio alcanzado","Cuando sus puntos llegan a un premio."],
+  ["nivel","Resumen del mes","El día 1 de cada mes, a todos: nivel, beneficios, regalos, puntos y cuánto le falta para el próximo premio."]
+];
+/* Catálogo actual de Nohel (tomado de la tienda de puntos anterior). */
+const PREMIOS_SUGERIDOS = [
+  {nombre:"Medialuna", descripcion:"¡Disfrutá de la mejor medialuna en Nohel Coffee House y despertá tus sentidos!", puntos:300, tipo:"gratis", activo:true},
+  {nombre:"Cortado en jarrito", descripcion:"Jarrito a elección: americano, cortado, lágrima.", puntos:320, tipo:"gratis", activo:true},
+  {nombre:"Latte", descripcion:"Disfrutá de un Latte suave y cremoso que te hará sentir en el paraíso del café.", puntos:400, tipo:"gratis", activo:true},
+  {nombre:"Cookie Nutella Lover", descripcion:"¡Deleitate con nuestra Cookie Nutella Lover, la combinación perfecta de sabor y placer!", puntos:800, tipo:"gratis", activo:true},
+  {nombre:"Desayuno Clásico", descripcion:"Disfrutá de un auténtico Desayuno Clásico con medialunas en Nohel Coffee House.", puntos:900, tipo:"gratis", activo:true},
+  {nombre:"Cheesecake con frutos rojos", descripcion:"Deleitate con una porción de nuestro cheesecake de frutos rojos, el postre ideal para cualquier momento.", puntos:1100, tipo:"gratis", activo:true},
+  {nombre:"Desayuno proteico", descripcion:"¡Empezá tu día con energía! Probá nuestro delicioso Desayuno proteico.", puntos:1250, tipo:"gratis", activo:true}
+];
+
+/* ---------- utilidades ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtDni = d => String(d).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+const fmtPesos = n => "$" + Math.round(n).toLocaleString("es-AR");
+const fmtPts = n => Math.round(n).toLocaleString("es-AR");
+const fmtFecha = ms => ms ? new Date(ms).toLocaleString("es-AR",{timeZone:TZ,day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}) : "";
+const fmtDia = iso => { const [y,m,d] = iso.split("-"); return `${+d}/${+m}`; };
+const soloDigitos = s => String(s||"").replace(/\D/g,"");
+const dniValido = d => /^\d{7,8}$/.test(d);
+const parseMonto = s => parseFloat(String(s).replace(/\./g,"").replace(",", "."));
+const ICONOS = {gratis:"☕", descuento:"🏷️", experiencia:"🎟️", premio:"🎁"};
+const icoPremio = p => p && p.imagen ? `<img src="${esc(p.imagen)}" alt="">` : (ICONOS[p?.tipo]||"🎁");
+const TIPOS = {gratis:"Gratis", descuento:"Descuento", experiencia:"Experiencia", premio:"Premio"};
+
+function ahoraAR(){
+  const p = new Intl.DateTimeFormat("en-CA",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
+  const g = t => p.find(x => x.type === t).value;
+  return {fecha:`${g("year")}-${g("month")}-${g("day")}`, hhmm:`${g("hour")}:${g("minute")}`, mes:`${g("year")}-${g("month")}`, anio:+g("year")};
+}
+const utc = iso => { const [y,m,d] = iso.split("-").map(Number); return Date.UTC(y, m-1, d); };
+const diasEntre = (a, b) => Math.round((utc(b) - utc(a)) / 864e5);
+const sumarDias = (iso, n) => new Date(utc(iso) + n*864e5).toISOString().slice(0,10);
+const isoDeMs = ms => new Date(ms).toLocaleDateString("en-CA",{timeZone:TZ});
+
+function edad(iso){
+  const h = ahoraAR().fecha, [y,m,d] = iso.split("-").map(Number), [hy,hm,hd] = h.split("-").map(Number);
+  let e = hy - y; if (hm < m || (hm === m && hd < d)) e--; return e;
+}
+function maxNacimiento(){ const h = ahoraAR().fecha.split("-"); return `${+h[0]-EDAD_MINIMA}-${h[1]}-${h[2]}`; }
+
+/* Normaliza un celular argentino al formato de WhatsApp: 549 + área + número (13 dígitos). */
+function normalizarWa(s){
+  let d = soloDigitos(s);
+  if (d.startsWith("54")) d = d.slice(2);
+  if (d.startsWith("9")) d = d.slice(1);
+  if (d.startsWith("0")) d = d.slice(1);
+  d = d.replace(/^(\d{2,4}?)15(\d{6,8})$/, (m,a,n) => (a.length + n.length === 10) ? a+n : m);
+  return d.length === 10 ? "549" + d : null;
+}
+const fmtWa = n => n ? `+${n.slice(0,2)} ${n.slice(2,3)} ${n.slice(3,5)} ${n.slice(5,9)}-${n.slice(9)}` : "";
+const waLink = (num, texto) => `https://wa.me/${num||""}?text=${encodeURIComponent(texto)}`;
+const plantilla = (t, c) => String(t||"").replace(/\{nombre\}/g, c?.nombre || "").replace(/\{descuento\}/g, S.config.descuentoVuelta);
+function nuevoCodigo(){ const a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s = ""; for (let i=0;i<6;i++) s += a[Math.floor(Math.random()*a.length)]; return s; }
+
+/* =========================================================
+   REGLAS DEL CLUB (las usa la app y el panel por igual)
+   ========================================================= */
+const hhmmTxt = h => { const [a,b] = h.split(":"); return b === "00" ? String(+a) : `${+a}:${b}`; };
+const franjasTexto = cfg => (cfg.franjas||[]).map(f => `de ${hhmmTxt(f.desde)} a ${hhmmTxt(f.hasta)}`).join(" y ");
+const franjaActual = (cfg, hhmm) => (cfg.franjas||[]).find(f => f.desde <= hhmm && hhmm < f.hasta) || null;
+
+/* ---------- niveles: se definen por las visitas del MES ANTERIOR ---------- */
+const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const nombreMes = mes => MESES[+mes.slice(5,7) - 1];
+const moverMes = (mes, n) => { const [y,m] = mes.split("-").map(Number), d = new Date(Date.UTC(y, m-1+n, 1)); return d.toISOString().slice(0,7); };
+const visitasEnMes = (c, mes) => (c.visitas||[]).filter(v => v.startsWith(mes)).length;
+const nivelesOrdenados = cfg => [...cfg.niveles].sort((a,b) => a.min - b.min);
+function idxPorVisitas(v, niv){ let i = 0; niv.forEach((n,k) => { if (v >= n.min) i = k; }); return i; }
+/** Nivel de este mes (por las visitas del mes anterior) y cómo viene el mes actual para el próximo. */
+function nivelDe(c, cfg, hoy){
+  const niv = nivelesOrdenados(cfg), mes = hoy.slice(0,7), ant = moverMes(mes, -1);
+  const visitas = visitasEnMes(c, ant), idx = idxPorVisitas(visitas, niv);
+  const visitasMes = visitasEnMes(c, mes), idxProx = idxPorVisitas(visitasMes, niv);
+  const meta = niv.find(n => n.min > visitasMes) || null;
+  return {nivel:niv[idx], idx, niveles:niv, visitas, mes, mesAnterior:ant, mesSiguiente:moverMes(mes, 1), visitasMes, proximo:niv[idxProx], meta};
+}
+const enSemanaExtra = (cfg, hoy) => { const d = +hoy.slice(8,10), s = cfg.semanaExtra || {}; return d >= s.desde && d <= s.hasta; };
+/** ¿Ahora es momento especial? (horarios de todos los días o días 20 a 25). Devuelve hasta cuándo, o null. */
+function momentoEspecial(cfg, hoy, hhmm){
+  const s = cfg.semanaExtra || {};
+  if (enSemanaExtra(cfg, hoy)) return {tipo:"dias", hasta:`el ${s.hasta}`};
+  const fr = hhmm ? franjaActual(cfg, hhmm) : null;
+  return fr ? {tipo:"horario", hasta:`las ${hhmmTxt(fr.hasta)}`} : null;
+}
+const momentosTexto = cfg => { const s = cfg.semanaExtra || {}, h = franjasTexto(cfg); return `${h ? h.replace(/ y /g, ", ") + " y " : ""}del ${s.desde} al ${s.hasta} de cada mes`; };
+const extraNivel = (nivel, cfg, hoy, hhmm) => (momentoEspecial(cfg, hoy, hhmm) ? nivel.extraSemana : nivel.extra) || 0;
+/** Texto de beneficios de un nivel, armado con los números de Ajustes. */
+function beneficiosNivel(n, cfg){
+  const puntos = n.extra ? `${n.extra}% más de puntos en cada compra y ${n.extraSemana}% más ${momentosTexto(cfg)}`
+               : n.extraSemana ? `${n.extraSemana}% más de puntos ${momentosTexto(cfg)}` : "Sumás puntos en cada compra";
+  const regalo = n.regalo ? `${n.regalo.charAt(0).toLowerCase() + n.regalo.slice(1)} una vez por mes` : "un café de regalo en tu cumple";
+  return `${puntos.charAt(0).toUpperCase() + puntos.slice(1)}. Además, ${regalo}.`;
+}
+/** Último día con compra (cuente o no como visita). */
+function ultimaCompraDe(c){
+  const v = c.visitas||[], lv = v.length ? v[v.length-1] : null, uc = c.ultimaCompra || null;
+  return !uc ? lv : !lv ? uc : (uc > lv ? uc : lv);
+}
+function diasSinVenir(c, hoy){ const u = ultimaCompraDe(c); return u ? diasEntre(u, hoy) : null; }
+/** Compra anterior a hoy: así el 15% por volver sigue valiendo aunque ya le hayan cargado la compra de hoy. */
+function compraPrevia(c, hoy){
+  const u = ultimaCompraDe(c);
+  if (u !== hoy) return u;
+  if (c.compraAnterior) return c.compraAnterior;
+  const v = (c.visitas||[]).filter(x => x < hoy); return v.length ? v[v.length-1] : null;
+}
+function cumpleInfo(fnac, hoy){
+  const [, m, d] = fnac.split("-"), y = +hoy.slice(0,4);
+  for (const yy of [y-1, y, y+1]){
+    const b = new Date(Date.UTC(yy, +m-1, +d)).toISOString().slice(0,10), dif = diasEntre(hoy, b);
+    if (Math.abs(dif) <= 3) return {enSemana:true, anio:yy, dif, fecha:b};
+  }
+  return {enSemana:false};
+}
+function beneficiosDisponibles(c, cfg){
+  const t = ahoraAR(), out = [], n = nivelDe(c, cfg, t.fecha), b = c.beneficios || {};
+  if (n.nivel.regalo && b.regaloMes !== t.mes) out.push({tipo:"regalo-mes", nombre:n.nivel.regalo, motivo:`Regalo del mes, nivel ${n.nivel.nombre}. ${cfg.condicionRegalo}`, ico:"☕"});
+  const cu = cumpleInfo(c.fechaNacimiento, t.fecha);
+  if (cu.enSemana && b.cumple !== cu.anio) out.push({tipo:"cumple", nombre:"Café de regalo por su cumple", motivo:`Semana de su cumpleaños. ${cfg.condicionRegalo}`, ico:"🎂", anio:cu.anio});
+  const prev = compraPrevia(c, t.fecha);
+  if (cfg.descuentoVuelta > 0 && prev && diasEntre(prev, t.fecha) >= cfg.diasInactivo && b.vuelta !== prev)
+    out.push({tipo:"vuelta", nombre:`${cfg.descuentoVuelta}% de descuento en toda la carta`, motivo:`Volvió después de ${diasEntre(prev, t.fecha)} días`, ico:"🏷️", ref:prev});
+  return out;
+}
+const marcaBeneficio = (tipo, b) => tipo === "regalo-mes" ? {regaloMes:ahoraAR().mes} : tipo === "cumple" ? {cumple:b.anio} : {vuelta:b.ref};
+/* Calcula qué pasa con una compra: puntos base, horario, extra por nivel y bono de invitación. */
+function calcularCarga(c, monto, cfg){
+  const t = ahoraAR(), base = Math.floor(monto / (cfg.pesosPorPunto || 100));
+  const n = nivelDe(c, cfg, t.fecha), esp = momentoEspecial(cfg, t.fecha, t.hhmm), pct = extraNivel(n.nivel, cfg, t.fecha, t.hhmm);
+  const extraPts = Math.floor(base * pct / 100), puntos = base + extraPts;
+  const primera = !ultimaCompraDe(c);
+  const bono = (c.referidoPor && !c.referidoPremiado && primera) ? (cfg.puntosReferido||0) : 0;
+  const cuentaVisita = monto >= (cfg.visitaMinima || 0);
+  const visitas = cuentaVisita ? [...new Set([...(c.visitas||[]), t.fecha])].sort().slice(-70) : (c.visitas||[]);
+  const cambios = {puntos:(c.puntos||0) + puntos + bono, visitas, ultimaCompra:t.fecha};
+  const ult = ultimaCompraDe(c); if (ult && ult !== t.fecha) cambios.compraAnterior = ult;
+  if (c.referidoPor && !c.referidoPremiado) cambios.referidoPremiado = true;
+  const det = [];
+  if (pct) det.push(`${n.nivel.nombre} +${pct}%${esp ? " (momento especial)" : ""}`);
+  return {base, pct, extraPts, nivel:n.nivel, especial:!!esp, puntos, bono, cuentaVisita, cambios,
+          detalle:"Compra" + (det.length ? ` · ${det.join(" · ")}` : "")};
+}
+
+/* ---------- mails: misma plantilla que usa el servidor ---------- */
+const rellenar = (t, d) => String(t||"").replace(/\{(\w+)\}/g, (m, k) => d[k] ?? m);
+const textoMail = (tipo, cfg) => ({...TEXTOS_MAIL[tipo], ...((cfg.textosMail||{})[tipo]||{})});
+function armarAviso(tipo, cfg, datos){
+  const b = textoMail(tipo, cfg);
+  const fr = `Y ${momentosTexto(cfg)} sumás puntos extra.`;
+  const d = {franjas:fr, regla:`${fmtPesos(cfg.pesosPorPunto*100)} = 100 puntos`, puntosReferido:fmtPts(cfg.puntosReferido), descuento:cfg.descuentoVuelta, condicion:cfg.condicionRegalo, visitaMinima:fmtPesos(cfg.visitaMinima), ...datos};
+  return {asunto:rellenar(b.asunto, d), texto:rellenar(b.texto, d).replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim()};
+}
+/* ---------- diseño de los mails ---------- */
+const COLOR_MARCA = "#5a3e50", COLOR_FONDO = "#e6d9c4", COLOR_PAPEL = "#f3ebdd", COLOR_LINEA = "#d8c8ae", COLOR_TEXTO = "#432c3b", COLOR_GRIS = "#7a6470", COLOR_ACENTO = "#b69e86", COLOR_CREMA = "#e6d9c4";
+const ICONOS_NIVEL = ["🌱","🔥","🏆"];
+
+/** Datos del resumen mensual (mail del día 1): nivel, regalos, beneficios, puntos y próximo nivel. */
+function datosResumenMes(c, cfg, premios, hoy){
+  const n = nivelDe(c, cfg, hoy), saldo = c.puntos || 0, fmt = x => Math.round(x).toLocaleString("es-AR");
+  const minuscula = t => t.charAt(0).toLowerCase() + t.slice(1), mes = nombreMes(n.mes), mesSig = nombreMes(n.mesSiguiente);
+  const regalos = [];
+  if (n.nivel.regalo) regalos.push({titulo:n.nivel.regalo, detalle:`Tu regalo de ${mes} por ser ${n.nivel.nombre}. Pedilo en caja con tu DNI.`});
+  if (c.fechaNacimiento && c.fechaNacimiento.slice(5,7) === hoy.slice(5,7)) regalos.push({titulo:"Un café por tu cumple", detalle:"Te lo regalamos en la semana de tu cumpleaños (desde 3 días antes hasta 3 días después)."});
+  const beneficios = [];
+  if (n.nivel.extra) beneficios.push(`+${n.nivel.extra}% de puntos en cada compra`);
+  if (n.nivel.extraSemana) beneficios.push(`+${n.nivel.extraSemana}% de puntos ${momentosTexto(cfg)}`);
+  if (n.nivel.regalo) beneficios.push(`${n.nivel.regalo}, una vez en el mes`);
+  beneficios.push("Un café de regalo en la semana de tu cumple");
+  const lista = (premios||[]).filter(p => p.activo).sort((a,b) => a.puntos - b.puntos);
+  const alcanza = lista.filter(p => p.puntos <= saldo), sig = lista.find(p => p.puntos > saldo) || null;
+  const mejor = alcanza.length ? alcanza[alcanza.length-1] : null;
+  const siguiente = sig ? {nombre:sig.nombre, puntos:sig.puntos, falta:sig.puntos - saldo, pct:Math.max(4, Math.min(100, Math.round(saldo / sig.puntos * 100)))} : null;
+  let estadoPuntos = "";
+  if (!lista.length) estadoPuntos = "";
+  else if (!mejor) estadoPuntos = `Te faltan ${fmt(siguiente.falta)} puntos para tu primer premio: ${siguiente.nombre}.`;
+  else if (siguiente) estadoPuntos = `Ya podés canjear ${mejor.nombre}. Te faltan ${fmt(siguiente.falta)} puntos para ${siguiente.nombre}.`;
+  else estadoPuntos = `Te alcanza para cualquier premio del catálogo, incluso ${mejor.nombre}.`;
+  const sup = n.niveles[n.idx + 1], condVisita = `Cuentan las compras desde $${fmt(cfg.visitaMinima)}, una por día.`;
+  const proximoNivel = sup
+    ? `Si venís ${sup.min} veces en ${mes}, en ${mesSig} pasás a ${sup.nombre}: +${sup.extra}% de puntos en cada compra${sup.regalo ? ` y ${minuscula(sup.regalo)} todos los meses` : ""}.`
+    : (n.nivel.min ? `Si venís ${n.nivel.min} veces en ${mes}, en ${mesSig} seguís siendo ${n.nivel.nombre}.` : "");
+  return {
+    nivel:n.nivel.nombre, icono:ICONOS_NIVEL[n.idx] || "⭐", idx:n.idx, mes, mesAnterior:nombreMes(n.mesAnterior), mesSiguiente:mesSig,
+    visitas:String(n.visitas), motivoNivel: n.visitas ? ` (en ${nombreMes(n.mesAnterior)} viniste ${n.visitas} ${n.visitas===1?"vez":"veces"})` : "",
+    puntos:fmt(saldo), mejor:mejor ? mejor.nombre : "", siguiente, estadoPuntos, regalosLista:regalos, beneficiosLista:beneficios,
+    condicion:cfg.condicionRegalo, beneficios:beneficiosNivel(n.nivel, cfg), regalos:regalos.map(r => `${r.titulo}: ${r.detalle}`).join("\n\n"), proximoNivel,
+    condVisita: proximoNivel ? condVisita : "", subeA: sup ? sup.nombre : ""
+  };
+}
+
+/* Bloques reutilizables (HTML de mail: tablas y estilos en línea para que se vea bien en Gmail) */
+const bloque = (inner, extra = "") => `<tr><td style="padding:0 24px 16px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fbf6ee;border:1px solid ${COLOR_LINEA};border-radius:14px${extra}"><tr><td style="padding:18px 20px">${inner}</td></tr></table></td></tr>`;
+const etiqueta = t => `<div style="font-size:11px;font-weight:bold;letter-spacing:.12em;text-transform:uppercase;color:${COLOR_GRIS};margin:0 0 8px">${t}</div>`;
+const parrafos = t => esc(t).split(/\n{2,}/).filter(x => x.trim()).map(p => `<p style="margin:0 0 12px;line-height:1.55">${p.replace(/\n/g,"<br>")}</p>`).join("");
+
+function encabezadoMail(logo){
+  return `<tr><td style="background:${COLOR_MARCA};padding:22px 24px;border-radius:16px 16px 0 0">
+<div style="font-family:'Josefin Sans',Helvetica,Arial,sans-serif;font-size:13px;font-weight:bold;letter-spacing:.42em;color:${COLOR_ACENTO};margin:0 0 8px">CLUB</div>
+${logo ? `<img src="${esc(logo)}" alt="Nohel Coffee House" width="170" style="display:block;width:170px;height:auto;border:0">` : `<div style="font-family:'Josefin Sans',Helvetica,Arial,sans-serif;font-size:22px;font-weight:bold;color:${COLOR_CREMA}">Nohel Coffee House</div>`}</td></tr>`;
+}
+function pieMail(urlBaja){
+  return `<tr><td style="padding:18px 24px 22px;border-top:1px solid ${COLOR_LINEA};font-size:12px;color:${COLOR_GRIS};line-height:1.6;text-align:center">
+Nohel Coffee House · Club de puntos<br>Recibís este mail porque sos socio/a del Club Nohel.${urlBaja ? `<br><a href="${esc(urlBaja)}" style="color:${COLOR_GRIS}">No quiero recibir más avisos</a>` : ""}</td></tr>`;
+}
+const botonMail = (url, texto) => url ? `<tr><td align="center" style="padding:6px 24px 24px"><a href="${esc(url)}" style="display:inline-block;background:${COLOR_MARCA};color:${COLOR_CREMA};text-decoration:none;font-weight:bold;font-size:15px;padding:14px 26px;border-radius:12px">${texto}</a></td></tr>` : "";
+const envolverMail = filas => `<!DOCTYPE html><html lang="es"><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:${COLOR_FONDO};font-family:Helvetica,Arial,sans-serif;color:${COLOR_TEXTO}">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${COLOR_FONDO};padding:24px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:540px;background:${COLOR_PAPEL};border-radius:16px;border:1px solid ${COLOR_LINEA}">${filas}</table>
+</td></tr></table></body></html>`;
+
+/** Mail genérico (bienvenida, cumple, te extrañamos, premio). */
+function htmlMail({asunto, texto, urlApp, urlBaja, logo}){
+  return envolverMail(encabezadoMail(logo) + `<tr><td style="padding:26px 24px 8px;font-size:16px">
+<h1 style="font-family:'Josefin Sans',Helvetica,Arial,sans-serif;font-size:24px;line-height:1.25;margin:0 0 16px;color:${COLOR_TEXTO}">${esc(asunto)}</h1>${parrafos(texto)}</td></tr>`
+    + botonMail(urlApp, "Ver mis puntos") + pieMail(urlBaja));
+}
+
+/** Resumen del mes: diseño por secciones. "texto" es la introducción editable desde Ajustes. */
+function htmlResumen({nombre, texto, d, urlApp, urlBaja, logo}){
+  const fmtN = x => Math.round(x).toLocaleString("es-AR");
+  const filas = [];
+  filas.push(`<tr><td style="padding:26px 24px 14px;font-size:16px">
+<h1 style="font-family:'Josefin Sans',Helvetica,Arial,sans-serif;font-size:26px;line-height:1.2;margin:0 0 10px">Hola, ${esc(nombre)} 👋</h1>${parrafos(texto)}</td></tr>`);
+  // Nivel
+  filas.push(`<tr><td style="padding:0 24px 16px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${COLOR_MARCA};border-radius:14px"><tr><td style="padding:20px 22px;color:${COLOR_CREMA}">
+<div style="font-size:11px;font-weight:bold;letter-spacing:.14em;text-transform:uppercase;opacity:.8">Tu nivel de ${esc(d.mes)}</div>
+<div style="font-family:'Josefin Sans',Helvetica,Arial,sans-serif;font-size:30px;font-weight:bold;margin:6px 0 4px">${d.icono} ${esc(d.nivel)}</div>
+<div style="font-size:14px;opacity:.9">${d.visitas !== "0" ? `Lo ganaste con ${esc(d.visitas)} ${d.visitas === "1" ? "visita" : "visitas"} en ${esc(d.mesAnterior)}. ¡Gracias!` : "Es el nivel con el que arranca todo socio del Club."}</div>
+</td></tr></table></td></tr>`);
+  // Puntos
+  const s = d.siguiente;
+  filas.push(bloque(`${etiqueta("Tus puntos")}
+<div style="font-family:'Josefin Sans',Helvetica,Arial,sans-serif;font-size:34px;font-weight:bold;line-height:1">${esc(d.puntos)} <span style="font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:normal;color:${COLOR_GRIS}">puntos</span></div>
+${d.mejor ? `<div style="margin-top:12px;font-size:15px">✅ Ya podés canjear <b>${esc(d.mejor)}</b></div>` : ""}
+${s ? `<div style="margin-top:14px;font-size:14px;color:${COLOR_GRIS}">Próximo premio: <b style="color:${COLOR_TEXTO}">${esc(s.nombre)}</b> · te faltan <b style="color:${COLOR_TEXTO}">${fmtN(s.falta)}</b></div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:8px;background:${COLOR_LINEA};border-radius:6px"><tr><td width="${s.pct}%" style="background:${COLOR_ACENTO};height:8px;border-radius:6px;font-size:0;line-height:0">&nbsp;</td><td style="font-size:0;line-height:0">&nbsp;</td></tr></table>` : `<div style="margin-top:12px;font-size:15px">🎉 Te alcanza para cualquier premio del catálogo.</div>`}
+<div style="margin-top:12px;font-size:13px;color:${COLOR_GRIS}">Canjeás en caja o con el mozo, diciendo tu DNI.</div>`));
+  // Regalos
+  if (d.regalosLista.length) filas.push(bloque(`${etiqueta(`Tus regalos de ${esc(d.mes)}`)}
+${d.regalosLista.map(r => `<div style="margin:0 0 12px"><div style="font-size:16px;font-weight:bold">🎁 ${esc(r.titulo)}</div><div style="font-size:14px;color:${COLOR_GRIS};margin-top:3px;line-height:1.5">${esc(r.detalle)}</div></div>`).join("")}
+<div style="font-size:12px;color:${COLOR_GRIS}">${esc(d.condicion || "")}</div>`, `;border-color:${COLOR_ACENTO};background:#efe4d1`));
+  // Beneficios
+  filas.push(bloque(`${etiqueta(`Tus beneficios como ${esc(d.nivel)}`)}
+<table role="presentation" cellpadding="0" cellspacing="0">${d.beneficiosLista.map(b => `<tr><td valign="top" style="padding:3px 10px 3px 0;color:${COLOR_ACENTO};font-weight:bold">✓</td><td style="padding:3px 0;font-size:15px;line-height:1.45">${esc(b)}</td></tr>`).join("")}</table>`));
+  // Próximo nivel
+  if (d.proximoNivel) filas.push(bloque(`${etiqueta(d.subeA ? `Cómo llegar a ${esc(d.subeA)}` : `Tu nivel de ${esc(d.mesSiguiente)}`)}
+<div style="font-size:15px;line-height:1.5">${esc(d.proximoNivel)}</div><div style="font-size:12px;color:${COLOR_GRIS};margin-top:6px">${esc(d.condVisita)}</div>`));
+  return envolverMail(encabezadoMail(logo) + filas.join("") + botonMail(urlApp, "Ver mis puntos y premios") + pieMail(urlBaja));
+}
+
+/** Versión solo texto del resumen (para clientes de mail que no muestran HTML). */
+function textoResumen({nombre, texto, d}){
+  const l = [`Hola, ${nombre}`, texto, `TU NIVEL DE ${d.mes.toUpperCase()}: ${d.nivel}`, `Tus puntos: ${d.puntos}. ${d.estadoPuntos}`];
+  if (d.regalosLista.length) l.push("Tus regalos:\n" + d.regalosLista.map(r => `- ${r.titulo}: ${r.detalle}`).join("\n"));
+  l.push("Tus beneficios:\n" + d.beneficiosLista.map(b => `- ${b}`).join("\n"));
+  if (d.proximoNivel) l.push(`${d.proximoNivel} ${d.condVisita}`);
+  return l.join("\n\n");
+}
+
+/** Vista previa en la app: el mismo HTML del mail, dentro de la hoja. */
+function cuerpoMail(m, tipo, datos){
+  const html = tipo === "nivel" ? htmlResumen({nombre:"Juan", texto:m.texto, d:datos, urlApp:"#", logo:LOGO_BLANCO}) : htmlMail({...m, urlApp:"#", logo:LOGO_BLANCO});
+  const cuerpo = (html.match(/<body[^>]*>([\s\S]*)<\/body>/) || [,html])[1];
+  return `<div style="font-family:Helvetica,Arial,sans-serif;color:${COLOR_TEXTO};background:${COLOR_FONDO};border-radius:14px;overflow:hidden;margin-top:12px">${cuerpo}</div>`;
+}
+
+/* =========================================================
+   ROLES
+   - Dueña: solo el mail DUENA. Ve todo el panel de administración.
+   - Personal: mails que la dueña carga en "Personal". Cargan puntos y validan canjes.
+   ========================================================= */
+const DUENA = "dsdesimone8@gmail.com";
+const VENCE_SOLICITUD_MS = 24 * 3600e3;   // un pedido de canje sin validar vence a las 24 h
+const AVISO_DOBLE_CARGA_MS = 10 * 60e3;   // aviso si al mismo DNI se le cargó algo hace menos de 10 min
+const MONTO_ALTO = 150000;                // pide revisar montos muy altos (posible cero de más)
+const codigoCanje = () => String(Math.floor(1000 + Math.random() * 9000));
+
+/* =========================================================
+   CAPA DE DATOS — MODO DEMO
+   ========================================================= */
+function demoApi(){
+  const KEY = "club-nohel-demo-v10";
+  let mem = null, user = null;
+  const subs = [];
+  const id = () => Math.random().toString(36).slice(2,10);
+  const seed = () => {
+    const hoy = ahoraAR().fecha, ahora = Date.now(), atras = n => sumarDias(hoy, -n);
+    const cumpleLucia = `${+hoy.slice(0,4)-29}-${hoy.slice(5)}`;
+    const ant = moverMes(hoy.slice(0,7), -1), mesA = hoy.slice(0,7), dHoy = +hoy.slice(8);
+    const enAnt = ds => ds.map(d => `${ant}-${String(d).padStart(2,"0")}`);
+    const enAct = ds => ds.filter(d => d < dHoy).map(d => `${mesA}-${String(d).padStart(2,"0")}`);
+    const premios = {}; PREMIOS_SUGERIDOS.forEach((p,i) => premios["p"+i] = {...p});
+    const cli = (email, d) => ({email, ...d});
+    return {
+      config:{...CONFIG_BASE, whatsappLocal:"5491100000000"},
+      staff:{"encargada@gmail.com":{rol:"personal"}},
+      clientes:{
+        "u-juan@gmail.com":cli("juan@gmail.com",{nombre:"Juan",apellido:"Pérez",dni:"30111222",fechaNacimiento:"1990-05-12",whatsapp:"5491122223333",codigo:"JUAN42",puntos:520,creado:ahora-864e5*60,visitas:[...enAnt([2,5,8,12,15,19,23]), ...enAct([1,3])]}),
+        "u-lucia@gmail.com":cli("lucia@gmail.com",{nombre:"Lucía",apellido:"Gómez",dni:"35222333",fechaNacimiento:cumpleLucia,whatsapp:"5491144445555",codigo:"LUCI77",puntos:1340,creado:ahora-864e5*90,visitas:[...enAnt([1,3,5,7,9,11,13,15,17,19,21,23,25,27]), ...enAct([2,4,6])]}),
+        "u-pedro@gmail.com":cli("pedro@gmail.com",{nombre:"Pedro",apellido:"Ruiz",dni:"28444555",fechaNacimiento:"1985-09-30",whatsapp:"5493416667777",codigo:"PEDR99",puntos:310,creado:ahora-864e5*120,visitas:[atras(70),atras(45),atras(38)]})
+      },
+      dnis:{"30111222":"u-juan@gmail.com","35222333":"u-lucia@gmail.com","28444555":"u-pedro@gmail.com"},
+      emails:{"juan@gmail.com":"u-juan@gmail.com","lucia@gmail.com":"u-lucia@gmail.com","pedro@gmail.com":"u-pedro@gmail.com"},
+      codigos:{"JUAN42":"u-juan@gmail.com","LUCI77":"u-lucia@gmail.com","PEDR99":"u-pedro@gmail.com"},
+      premios, tickets:{}, solicitudes:{},
+      movimientos:[
+        {id:id(),uid:"u-juan@gmail.com",dni:"30111222",tipo:"carga",monto:12000,puntos:120,detalle:"Compra",staff:"encargada@gmail.com",fecha:ahora-864e5*6},
+        {id:id(),uid:"u-juan@gmail.com",dni:"30111222",tipo:"carga",monto:20000,puntos:230,detalle:"Compra · Tostado +15%",staff:"encargada@gmail.com",fecha:ahora-864e5*2}
+      ]
+    };
+  };
+  const db = () => {
+    if (mem) return mem;
+    try { const s = localStorage.getItem(KEY); if (s) return (mem = JSON.parse(s)); } catch(e){}
+    return (mem = seed());
+  };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch(e){ /* sin espacio (fotos grandes): queda en memoria */ } };
+  const emit = () => subs.forEach(f => f(user));
+  const pausa = () => new Promise(r => setTimeout(r, 150));
+  const err = (code, msg) => Object.assign(new Error(msg), {code});
+  const mov = m => { const x = {id:id(), staff:"", monto:0, fecha:Date.now(), ...m}; db().movimientos.push(x); return x; };
+  const cfg = () => ({...CONFIG_BASE, ...db().config});
+  const cliDeDni = dni => { const uid = db().dnis[dni]; if (!uid) throw err("no-existe","No hay ningún cliente con ese DNI."); return [uid, db().clientes[uid]]; };
+
+  return {
+    demo:true,
+    onUser(cb){ subs.push(cb); cb(user); },
+    async login(email){ await pausa(); user = {uid:"u-"+email.toLowerCase(), email:email.toLowerCase(), nombre:""}; emit(); },
+    async logout(){ user = null; emit(); },
+    async reiniciarDemo(){ mem = seed(); save(); },
+    async getCliente(uid){ return db().clientes[uid] ? {uid, ...db().clientes[uid]} : null; },
+    async codigoExiste(code){ return !!db().codigos[code]; },
+    async registrar(uid, data){
+      await pausa();
+      if (db().emails[data.email] && db().emails[data.email] !== uid) throw err("email-tomado","Ese mail ya está registrado en el Club.");
+      if (db().dnis[data.dni]) throw err("dni-tomado","Ese DNI ya está registrado en el Club.");
+      if (db().codigos[data.codigo]) throw err("codigo-tomado","Probá de nuevo.");
+      db().dnis[data.dni] = uid; db().emails[data.email] = uid; db().codigos[data.codigo] = uid;
+      db().clientes[uid] = {...data, puntos:0, creado:Date.now()};
+      save();
+    },
+    async getRol(email){ return email === DUENA ? "duena" : (db().staff[email] ? "personal" : null); },
+    async listStaff(){ return Object.entries(db().staff).map(([email,v])=>({email,...v})); },
+    async saveStaff(email){ db().staff[email] = {rol:"personal", alta:Date.now()}; save(); },
+    async deleteStaff(email){ delete db().staff[email]; save(); },
+    async getConfig(){ return cfg(); },
+    async setConfig(c){ db().config = {...db().config, ...c}; save(); },
+    async listPremios(){ return Object.entries(db().premios).map(([id,v])=>({id,...v})); },
+    async savePremio(p){ const pid = p.id || id(); const {id:_,...rest} = p; db().premios[pid] = rest; save(); },
+    async deletePremio(pid){ delete db().premios[pid]; save(); },
+    async listClientes(){ return Object.entries(db().clientes).map(([uid,v])=>({uid,...v})); },
+    async clientePorDni(dni){ const uid = db().dnis[dni]; return uid ? {uid, ...db().clientes[uid]} : null; },
+    async cargar({dni, monto, staff, ticket}){
+      await pausa();
+      const [uid, c] = cliDeDni(dni), refUid = c.referidoPor ? db().codigos[c.referidoPor] : null;
+      const r = calcularCarga(refUid ? c : {...c, referidoPor:null}, monto, cfg());
+      Object.assign(c, r.cambios, {ultimaCarga:Date.now()}); if (c.referidoPor) c.referidoPremiado = true;
+      const m = mov({uid, dni, tipo:"carga", monto, puntos:r.puntos, detalle:r.detalle, staff, ticket:!!ticket});
+      if (ticket) db().tickets[m.id] = ticket;
+      if (r.bono){
+        const ref = db().clientes[refUid]; ref.puntos += r.bono;
+        mov({uid, dni, tipo:"bono", puntos:r.bono, detalle:"Bono por venir invitado/a", staff});
+        mov({uid:refUid, dni:ref.dni, tipo:"bono", puntos:r.bono, detalle:`Bono por invitar a ${c.nombre}`, staff});
+      }
+      save(); return {cliente:{uid,...c}, r};
+    },
+    async verTicket(movId){ return db().tickets[movId] || null; },
+    async canjear({dni, premio, staff}){
+      await pausa();
+      const [uid, c] = cliDeDni(dni);
+      if (c.puntos < premio.puntos) throw err("sin-saldo","No le alcanzan los puntos.");
+      c.puntos -= premio.puntos;
+      mov({uid, dni, tipo:"canje", puntos:-premio.puntos, detalle:premio.nombre, premioId:premio.id, staff});
+      save(); return {uid,...c};
+    },
+    async entregarBeneficio({dni, tipo, staff}){
+      await pausa();
+      const [uid, c] = cliDeDni(dni);
+      const b = beneficiosDisponibles(c, cfg()).find(x => x.tipo === tipo);
+      if (!b) throw err("no-disponible","Ese beneficio ya fue usado o no corresponde.");
+      c.beneficios = {...(c.beneficios||{}), ...marcaBeneficio(tipo, b)};
+      mov({uid, dni, tipo:"beneficio", puntos:0, detalle:b.nombre, staff});
+      save(); return {uid,...c};
+    },
+    /* Pedidos de canje: el cliente lo pide desde la app y el personal lo valida en caja */
+    async crearSolicitud(uid, premio){
+      await pausa();
+      const c = db().clientes[uid];
+      if (Object.values(db().solicitudes).some(s => s.uid === uid && s.estado === "pendiente" && Date.now() - s.creado < VENCE_SOLICITUD_MS))
+        throw err("ya-pendiente","Ya tenés un canje pendiente. Mostralo en caja o cancelalo.");
+      if (c.puntos < premio.puntos) throw err("sin-saldo","No te alcanzan los puntos.");
+      const sid = id();
+      db().solicitudes[sid] = {uid, dni:c.dni, nombre:`${c.nombre} ${c.apellido}`, premioId:premio.id, premioNombre:premio.nombre, puntos:premio.puntos, estado:"pendiente", codigo:codigoCanje(), creado:Date.now()};
+      save(); return {id:sid, ...db().solicitudes[sid]};
+    },
+    async misSolicitudes(uid){ return Object.entries(db().solicitudes).filter(([,s]) => s.uid === uid).map(([id,s]) => ({id,...s})).sort((a,b)=>b.creado-a.creado); },
+    async cancelarSolicitud(sid){ const s = db().solicitudes[sid]; if (s && s.estado === "pendiente"){ s.estado = "cancelada"; s.resuelto = Date.now(); save(); } },
+    async solicitudesPendientes(){ return Object.entries(db().solicitudes).filter(([,s]) => s.estado === "pendiente" && Date.now() - s.creado < VENCE_SOLICITUD_MS).map(([id,s]) => ({id,...s})).sort((a,b)=>a.creado-b.creado); },
+    async resolverSolicitud(sid, aceptar, staff){
+      await pausa();
+      const s = db().solicitudes[sid];
+      if (!s || s.estado !== "pendiente") throw err("resuelta","Ese pedido ya fue resuelto o cancelado.");
+      if (Date.now() - s.creado >= VENCE_SOLICITUD_MS) throw err("vencida","Ese pedido venció. Pedile que lo vuelva a pedir.");
+      if (aceptar){
+        const c = db().clientes[s.uid];
+        if (c.puntos < s.puntos) throw err("sin-saldo","Ya no le alcanzan los puntos.");
+        c.puntos -= s.puntos;
+        mov({uid:s.uid, dni:s.dni, tipo:"canje", puntos:-s.puntos, detalle:s.premioNombre, premioId:s.premioId, staff});
+      }
+      Object.assign(s, {estado:aceptar ? "entregado" : "rechazado", resuelto:Date.now(), resueltoPor:staff});
+      save(); return s;
+    },
+    async movimientosDe(uid){ return db().movimientos.filter(m=>m.uid===uid).sort((a,b)=>b.fecha-a.fecha).slice(0,50); },
+    async movimientosRecientes(){ return [...db().movimientos].sort((a,b)=>b.fecha-a.fecha).slice(0,40); }
+  };
+}
+
+/* =========================================================
+   CAPA DE DATOS — FIREBASE (producción)
+   ========================================================= */
+async function firebaseApi(fbcfg){
+  const V = "10.12.2", B = `https://www.gstatic.com/firebasejs/${V}/`;
+  const [{initializeApp}, A, F] = await Promise.all([
+    import(B+"firebase-app.js"), import(B+"firebase-auth.js"), import(B+"firebase-firestore.js")
+  ]);
+  const app = initializeApp(fbcfg);
+  const auth = A.getAuth(app);
+  const db = F.getFirestore(app);
+  const {doc,getDoc,setDoc,deleteDoc,collection,getDocs,query,where,orderBy,limit,runTransaction,writeBatch,serverTimestamp} = F;
+  const ms = t => t?.toMillis ? t.toMillis() : (t || 0);
+  const err = (code, msg) => Object.assign(new Error(msg), {code});
+  const nuevoMov = () => doc(collection(db,"movimientos"));
+  const getConfig = async () => { const s = await getDoc(doc(db,"config","general")); return {...CONFIG_BASE, ...(s.exists()?s.data():{})}; };
+  const uidDeDni = async dni => { const d = await getDoc(doc(db,"dnis",dni)); if (!d.exists()) throw err("no-existe","No hay ningún cliente con ese DNI."); return d.data().uid; };
+  const conFecha = d => ({id:d.id, ...d.data(), creado:ms(d.data().creado), resuelto:ms(d.data().resuelto)});
+  await A.getRedirectResult(auth).catch(()=>{});
+
+  return {
+    demo:false,
+    onUser(cb){ A.onAuthStateChanged(auth, u => cb(u ? {uid:u.uid, email:(u.email||"").toLowerCase(), nombre:u.displayName||""} : null)); },
+    async login(){
+      const p = new A.GoogleAuthProvider(); p.setCustomParameters({prompt:"select_account"});
+      try { await A.signInWithPopup(auth, p); }
+      catch(e){
+        if (["auth/popup-blocked","auth/operation-not-supported-in-this-environment","auth/cancelled-popup-request"].includes(e.code)) return A.signInWithRedirect(auth, p);
+        if (e.code === "auth/popup-closed-by-user") return;
+        throw e;
+      }
+    },
+    async logout(){ await A.signOut(auth); },
+    async getCliente(uid){ const s = await getDoc(doc(db,"clientes",uid)); return s.exists() ? {uid, ...s.data(), creado:ms(s.data().creado)} : null; },
+    async codigoExiste(code){ try { return (await getDoc(doc(db,"codigos",code))).exists(); } catch(e){ return false; } },
+    async registrar(uid, data){
+      // El mail se puede consultar (solo el propio); el DNI no, así que si falla la escritura y el mail estaba libre, es el DNI.
+      const em = await getDoc(doc(db,"emails",data.email)).catch(() => null);
+      if (em?.exists() && em.data().uid !== uid) throw err("email-tomado","Ese mail ya está registrado en el Club.");
+      const b = writeBatch(db);
+      b.set(doc(db,"dnis",data.dni), {uid});
+      b.set(doc(db,"emails",data.email), {uid});
+      b.set(doc(db,"codigos",data.codigo), {uid});
+      b.set(doc(db,"clientes",uid), {...data, puntos:0, creado:serverTimestamp()});
+      try { await b.commit(); }
+      catch(e){ if (e.code === "permission-denied") throw err("dni-tomado","Ese DNI ya está registrado en el Club. Si es tuyo, escribinos."); throw e; }
+    },
+    async getRol(email){
+      if (email === DUENA) return "duena";
+      try { return (await getDoc(doc(db,"staff",email))).exists() ? "personal" : null; } catch(e){ return null; }
+    },
+    async listStaff(){ const s = await getDocs(collection(db,"staff")); return s.docs.map(d=>({email:d.id,...d.data(),alta:ms(d.data().alta)})); },
+    async saveStaff(email){ await setDoc(doc(db,"staff",email), {rol:"personal", alta:serverTimestamp()}); },
+    async deleteStaff(email){ await deleteDoc(doc(db,"staff",email)); },
+    getConfig,
+    async setConfig(c){ await setDoc(doc(db,"config","general"), c, {mergeFields:Object.keys(c)}); },
+    async listPremios(){ const s = await getDocs(collection(db,"premios")); return s.docs.map(d=>({id:d.id,...d.data()})); },
+    async savePremio(p){ const {id,...rest} = p; await setDoc(id ? doc(db,"premios",id) : doc(collection(db,"premios")), rest); },
+    async deletePremio(id){ await deleteDoc(doc(db,"premios",id)); },
+    async listClientes(){ const s = await getDocs(collection(db,"clientes")); return s.docs.map(d=>({uid:d.id,...d.data(),creado:ms(d.data().creado)})); },
+    async clientePorDni(dni){
+      const d = await getDoc(doc(db,"dnis",dni)); if (!d.exists()) return null;
+      const uid = d.data().uid, c = await getDoc(doc(db,"clientes",uid));
+      return c.exists() ? {uid, ...c.data()} : null;
+    },
+    async cargar({dni, monto, staff, ticket}){
+      const cfg = await getConfig(), uid = await uidDeDni(dni), cref = doc(db,"clientes",uid);
+      const pre = (await getDoc(cref)).data();
+      let refUid = null;
+      if (pre.referidoPor && !pre.referidoPremiado){ const r = await getDoc(doc(db,"codigos",pre.referidoPor)); if (r.exists()) refUid = r.data().uid; }
+      return runTransaction(db, async t => {
+        const c = (await t.get(cref)).data();
+        const rref = refUid ? doc(db,"clientes",refUid) : null, rs = rref ? await t.get(rref) : null;
+        const r = calcularCarga(rs?.exists() ? c : {...c, referidoPor:null}, monto, cfg);
+        if (c.referidoPor && !c.referidoPremiado) r.cambios.referidoPremiado = true;
+        r.cambios.ultimaCarga = Date.now();
+        t.update(cref, r.cambios);
+        const mref = nuevoMov();
+        t.set(mref, {uid, dni, tipo:"carga", monto, puntos:r.puntos, detalle:r.detalle, staff, ticket:!!ticket, fecha:serverTimestamp()});
+        if (ticket) t.set(doc(db,"tickets",mref.id), {img:ticket, dni, staff, fecha:serverTimestamp()});
+        if (r.bono){
+          t.update(rref, {puntos:(rs.data().puntos||0) + r.bono});
+          t.set(nuevoMov(), {uid, dni, tipo:"bono", monto:0, puntos:r.bono, detalle:"Bono por venir invitado/a", staff, fecha:serverTimestamp()});
+          t.set(nuevoMov(), {uid:refUid, dni:rs.data().dni, tipo:"bono", monto:0, puntos:r.bono, detalle:`Bono por invitar a ${c.nombre}`, staff, fecha:serverTimestamp()});
+        }
+        return {cliente:{uid, ...c, ...r.cambios}, r};
+      });
+    },
+    async verTicket(movId){ const s = await getDoc(doc(db,"tickets",movId)); return s.exists() ? s.data().img : null; },
+    async canjear({dni, premio, staff}){
+      const uid = await uidDeDni(dni), cref = doc(db,"clientes",uid);
+      return runTransaction(db, async t => {
+        const c = (await t.get(cref)).data(), saldo = c.puntos||0;
+        if (saldo < premio.puntos) throw err("sin-saldo","No le alcanzan los puntos.");
+        t.update(cref, {puntos:saldo - premio.puntos});
+        t.set(nuevoMov(), {uid, dni, tipo:"canje", monto:0, puntos:-premio.puntos, detalle:premio.nombre, premioId:premio.id, staff, fecha:serverTimestamp()});
+        return {uid, ...c, puntos:saldo - premio.puntos};
+      });
+    },
+    async entregarBeneficio({dni, tipo, staff}){
+      const cfg = await getConfig(), uid = await uidDeDni(dni), cref = doc(db,"clientes",uid);
+      return runTransaction(db, async t => {
+        const c = (await t.get(cref)).data();
+        const b = beneficiosDisponibles(c, cfg).find(x => x.tipo === tipo);
+        if (!b) throw err("no-disponible","Ese beneficio ya fue usado o no corresponde.");
+        const beneficios = {...(c.beneficios||{}), ...marcaBeneficio(tipo, b)};
+        t.update(cref, {beneficios});
+        t.set(nuevoMov(), {uid, dni, tipo:"beneficio", monto:0, puntos:0, detalle:b.nombre, staff, fecha:serverTimestamp()});
+        return {uid, ...c, beneficios};
+      });
+    },
+    async crearSolicitud(uid, premio){
+      const c = (await getDoc(doc(db,"clientes",uid))).data();
+      const mias = await this.misSolicitudes(uid);
+      if (mias.some(s => s.estado === "pendiente" && Date.now() - s.creado < VENCE_SOLICITUD_MS)) throw err("ya-pendiente","Ya tenés un canje pendiente. Mostralo en caja o cancelalo.");
+      if ((c.puntos||0) < premio.puntos) throw err("sin-saldo","No te alcanzan los puntos.");
+      const ref = doc(collection(db,"solicitudes"));
+      const s = {uid, dni:c.dni, nombre:`${c.nombre} ${c.apellido}`, premioId:premio.id, premioNombre:premio.nombre, puntos:premio.puntos, estado:"pendiente", codigo:codigoCanje(), creado:serverTimestamp()};
+      await setDoc(ref, s);
+      return {id:ref.id, ...s, creado:Date.now()};
+    },
+    async misSolicitudes(uid){
+      const s = await getDocs(query(collection(db,"solicitudes"), where("uid","==",uid), limit(50)));
+      return s.docs.map(conFecha).sort((a,b)=>b.creado-a.creado);
+    },
+    async cancelarSolicitud(sid){ await setDoc(doc(db,"solicitudes",sid), {estado:"cancelada", resuelto:serverTimestamp()}, {merge:true}); },
+    async solicitudesPendientes(){
+      const s = await getDocs(query(collection(db,"solicitudes"), where("estado","==","pendiente"), limit(100)));
+      return s.docs.map(conFecha).filter(x => Date.now() - x.creado < VENCE_SOLICITUD_MS).sort((a,b)=>a.creado-b.creado);
+    },
+    async resolverSolicitud(sid, aceptar, staff){
+      const sref = doc(db,"solicitudes",sid);
+      return runTransaction(db, async t => {
+        const ss = await t.get(sref);
+        if (!ss.exists() || ss.data().estado !== "pendiente") throw err("resuelta","Ese pedido ya fue resuelto o cancelado.");
+        const s = ss.data();
+        if (Date.now() - ms(s.creado) >= VENCE_SOLICITUD_MS) throw err("vencida","Ese pedido venció. Pedile que lo vuelva a pedir.");
+        if (aceptar){
+          const cref = doc(db,"clientes",s.uid), c = (await t.get(cref)).data(), saldo = c.puntos||0;
+          if (saldo < s.puntos) throw err("sin-saldo","Ya no le alcanzan los puntos.");
+          t.update(cref, {puntos:saldo - s.puntos});
+          t.set(nuevoMov(), {uid:s.uid, dni:s.dni, tipo:"canje", monto:0, puntos:-s.puntos, detalle:s.premioNombre, premioId:s.premioId, staff, fecha:serverTimestamp()});
+        }
+        t.update(sref, {estado:aceptar ? "entregado" : "rechazado", resuelto:serverTimestamp(), resueltoPor:staff});
+        return s;
+      });
+    },
+    async movimientosDe(uid){
+      const s = await getDocs(query(collection(db,"movimientos"), where("uid","==",uid), limit(300)));
+      return s.docs.map(d=>({id:d.id,...d.data(),fecha:ms(d.data().fecha)})).sort((a,b)=>b.fecha-a.fecha).slice(0,50);
+    },
+    async movimientosRecientes(){
+      const s = await getDocs(query(collection(db,"movimientos"), orderBy("fecha","desc"), limit(40)));
+      return s.docs.map(d=>({id:d.id,...d.data(),fecha:ms(d.data().fecha)}));
+    }
+  };
+}
+
+/* ---------- imágenes: se achican en el teléfono antes de guardarlas ---------- */
+function comprimirImagen(file, maxLado, calidad){
+  return new Promise((ok, mal) => {
+    if (!file || !/^image\//.test(file.type)) return mal(new Error("Elegí una imagen (JPG o PNG)."));
+    const fr = new FileReader();
+    fr.onerror = () => mal(new Error("No se pudo leer la imagen."));
+    fr.onload = () => {
+      const img = new Image();
+      img.onerror = () => mal(new Error("No se pudo abrir la imagen."));
+      img.onload = () => {
+        const k = Math.min(1, maxLado / Math.max(img.width, img.height));
+        const cv = document.createElement("canvas"); cv.width = Math.round(img.width*k); cv.height = Math.round(img.height*k);
+        const cx = cv.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0,0,cv.width,cv.height); cx.drawImage(img, 0, 0, cv.width, cv.height);
+        ok(cv.toDataURL("image/jpeg", calidad));
+      };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+
+/* ---------- lectura del monto del ticket (OCR en el teléfono, sin enviar la foto a terceros) ---------- */
+let ocrWorker = null;
+async function leerMontoTicket(dataUrl){
+  const conTiempo = (p, ms) => Promise.race([p, new Promise((_, r) => setTimeout(() => r(new Error("tiempo")), ms))]);
+  if (!window.Tesseract){
+    await conTiempo(new Promise((ok, mal) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"; s.onload = ok; s.onerror = mal; document.head.appendChild(s); }), 15000);
+  }
+  if (!ocrWorker) ocrWorker = await conTiempo(Tesseract.createWorker("spa", 1, {langPath:"https://cdn.jsdelivr.net/npm/@tesseract.js-data/spa@1.0.0/4.0.0_best_int"}), 30000);
+  const {data} = await conTiempo(ocrWorker.recognize(dataUrl), 30000);
+  return montoDesdeTexto(data.text || "");
+}
+/** Busca el total en el texto de un ticket argentino ("TOTAL $ 12.345,67"). Devuelve un número o null. */
+function montoDesdeTexto(texto){
+  const num = s => {
+    s = s.replace(/[^\d.,]/g, "");
+    if (/,\d{1,2}$/.test(s)) s = s.replace(/\./g, "").replace(",", ".");   // 12.345,67
+    else if (!/^\d+\.\d{1,2}$/.test(s)) s = s.replace(/[.,]/g, "");       // 12.345 o 12,345 → 12345
+    const n = parseFloat(s); return isFinite(n) ? n : null;
+  };
+  const lineas = texto.split(/\n/).map(l => l.trim()).filter(Boolean);
+  const reNum = /\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?/g;
+  const conTotal = lineas.filter(l => /total/i.test(l) && !/sub\s*total/i.test(l));
+  for (const l of conTotal.reverse()){
+    const ns = (l.match(reNum) || []).map(num).filter(n => n && n >= 100);
+    if (ns.length) return Math.max(...ns);
+  }
+  const todos = (texto.match(reNum) || []).map(num).filter(n => n && n >= 100 && n < 5e6);
+  return todos.length ? Math.max(...todos) : null;
+}
+
+/* =========================================================
+   ESTADO Y UI
+   ========================================================= */
+let api;
+const S = {user:null, cliente:null, rol:null, config:{...CONFIG_BASE}, premios:[], vista:"cargando", tab:null, modoStaff:true, tmp:{}, ref:null, socios:{filtro:"todos", busca:""}};
+
+/* Código de invitación que viene en el link: …#ref-ABC123 o ?ref=ABC123 */
+(() => {
+  const m = (location.hash.match(/ref-([A-Z0-9]{6})/i) || location.search.match(/ref=([A-Z0-9]{6})/i));
+  if (m) S.ref = m[1].toUpperCase();
+})();
+
+function toast(msg, error=false){
+  document.querySelectorAll(".toast").forEach(t => t.remove());
+  const t = document.createElement("div"); t.className = "toast"+(error?" error":""); t.textContent = msg;
+  document.body.appendChild(t); setTimeout(()=>t.remove(), 3500);
+}
+function hoja(html){ $("#capa").innerHTML = `<div class="velo" data-a="cerrar-hoja"><div class="hoja">${html}</div></div>`; }
+function cerrarHoja(){ $("#capa").innerHTML = ""; }
+async function copiar(texto, ok){
+  try { await navigator.clipboard.writeText(texto); toast(ok); }
+  catch(e){ hoja(`<h3>Copiá el texto</h3><p class="ayuda">Mantené apretado para seleccionar y copiar.</p><textarea readonly style="min-height:200px">${esc(texto)}</textarea><div class="acciones"><button class="btn sec" data-a="cerrar-hoja">Listo</button></div>`); }
+}
+const linkInvitacion = codigo => location.href.split("#")[0].split("?")[0] + "#ref-" + codigo;
+
+async function alCambiarUsuario(u){
+  S.user = u; cerrarHoja(); document.querySelectorAll(".toast").forEach(t => t.remove());
+  if (!u){ S.vista = "login"; return render(); }
+  S.vista = "cargando"; render();
+  try {
+    const [cli, rol, config, premios] = await Promise.all([api.getCliente(u.uid), api.getRol(u.email), api.getConfig(), api.listPremios()]);
+    Object.assign(S, {cliente:cli, rol, config, premios});
+    S.tmp.misSol = cli ? await api.misSolicitudes(u.uid).catch(()=>[]) : [];
+    if (rol && S.modoStaff){ S.vista = "staff"; S.tab = S.tab || "cargar"; }
+    else if (!cli){ S.vista = "registro"; }
+    else { S.vista = "cliente"; S.tab = "premios"; }
+  } catch(e){ console.error(e); toast("No se pudo cargar. Probá de nuevo.", true); S.vista = "login"; }
+  render();
+}
+
+function topbar(){
+  const staffLink = S.rol ? `<button class="link" data-a="cambiar-modo">${S.vista==="staff"?"Mi tarjeta":(S.rol==="duena"?"Administración":"Panel de encargados")}</button>` : "";
+  return `<div class="topbar">
+    <div class="marca"><div class="club">CLUB</div><img src="${LOGO}" alt="${esc(NOMBRE_LOCAL)}"></div>
+    <div style="display:flex;gap:14px">${staffLink}<button class="link" data-a="logout">Salir</button></div>
+  </div>`;
+}
+
+/* ---------- vista: login ---------- */
+function vLogin(){
+  return `
+  <div class="login-hero">
+    <div class="club">CLUB</div>
+    <img class="logo" src="${LOGO}" alt="${esc(NOMBRE_LOCAL)}">
+    <p>Sumá puntos con cada compra en ${esc(NOMBRE_LOCAL)} y canjealos por cafés, pastelería y desayunos.</p>
+  </div>
+  ${S.ref ? `<div class="aviso doble"><div class="e">🎉</div><div><b>¡Te invitaron al Club!</b>Sumate y, en tu primera compra, ganan ${fmtPts(S.config.puntosReferido)} puntos vos y quien te invitó.</div></div>` : ""}
+  <div class="card">
+    <div class="pasos">
+      <div class="paso"><b class="n">1</b><div>Entrá con tu cuenta de Gmail y completá tus datos.</div></div>
+      <div class="paso"><b class="n">2</b><div>En cada compra, decí tu <b>DNI</b> en caja o al mozo.</div></div>
+      <div class="paso"><b class="n">3</b><div>Subí de nivel, recibí regalos y canjeá tus puntos.</div></div>
+    </div>
+    <button class="btn google" data-a="login">
+      <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+      Ingresar con Google
+    </button>
+    <p class="ayuda center">Solo para mayores de ${EDAD_MINIMA} años.</p>
+  </div>`;
+}
+
+/* ---------- vista: registro ---------- */
+function vRegistro(){
+  const n = (S.user?.nombre||"").split(" ");
+  return `${topbar()}
+  <div class="card">
+    <h2>Completá tus datos</h2>
+    <p class="ayuda">Todos los campos son obligatorios. Tu DNI es lo que vas a decir en caja para sumar puntos.</p>
+    <form id="f-registro" novalidate>
+      <div class="fila">
+        <div><label for="r-nombre">Nombre</label><input id="r-nombre" autocomplete="given-name" value="${esc(n[0]||"")}"></div>
+        <div><label for="r-apellido">Apellido</label><input id="r-apellido" autocomplete="family-name" value="${esc(n.slice(1).join(" "))}"></div>
+      </div>
+      <label for="r-dni">DNI</label>
+      <input id="r-dni" inputmode="numeric" placeholder="Sin puntos, ej: 30111222" maxlength="10">
+      <label for="r-wa">WhatsApp</label>
+      <input id="r-wa" type="tel" inputmode="tel" autocomplete="tel" placeholder="Ej: 11 2345 6789">
+      <p class="ayuda">Código de área + número, sin 0 ni 15. Te mandamos la agenda de la semana y tu regalo de cumple.</p>
+      <label for="r-nac">Fecha de nacimiento</label>
+      <input id="r-nac" type="date" max="${maxNacimiento()}">
+      ${S.ref ? `<p class="ayuda">🎉 Te invitó un amigo (código ${esc(S.ref)}).</p>` : ""}
+      <p class="ayuda">Cuenta: ${esc(S.user?.email)}</p>
+      <div class="err" id="r-err"></div>
+      <button class="btn" type="submit" style="margin-top:8px">Crear mi cuenta</button>
+    </form>
+  </div>`;
+}
+
+/* ---------- vista: cliente ---------- */
+function avisosCliente(c){
+  const t = ahoraAR(), cfg = S.config, out = [];
+  const cu = cumpleInfo(c.fechaNacimiento, t.fecha);
+  if (cu.enSemana && (c.beneficios||{}).cumple !== cu.anio){
+    const reservar = cfg.whatsappLocal ? `<a class="btn chico caramelo" href="${waLink(cfg.whatsappLocal, `¡Hola! Soy ${c.nombre} ${c.apellido} del Club Nohel y quiero reservar para festejar mi cumple 🎂`)}" target="_blank" rel="noopener">Reservar mi festejo en Nohel</a>` : "";
+    out.push(`<div class="aviso cumple"><div class="e">🎂</div><div><b>¡${cu.dif===0?"Feliz cumple":"Es tu semana de cumple"}, ${esc(c.nombre)}!</b>Te regalamos un café: pedilo en caja con tu DNI. Y si querés festejar en Nohel, te armamos la reserva.${reservar?`<br>${reservar}`:""}</div></div>`);
+  }
+  const vuelta = beneficiosDisponibles(c, cfg).find(b => b.tipo === "vuelta");
+  if (vuelta)
+    out.push(`<div class="aviso vuelta"><div class="e">🏷️</div><div><b>¡Te extrañamos!</b>Tenés ${cfg.descuentoVuelta}% de descuento en toda la carta. Decí tu DNI en caja antes de pagar.</div></div>`);
+  {
+    const nv = nivelDe(c, cfg, t.fecha), esp = momentoEspecial(cfg, t.fecha, t.hhmm);
+    if (esp && nv.nivel.extraSemana) out.push(`<div class="aviso doble"><div class="e">⚡</div><div><b>Momento especial: sumás ${nv.nivel.extraSemana}% más de puntos</b>Hasta ${esp.hasta}${esp.tipo==="dias" ? ` de ${nombreMes(nv.mes)}, todo el día` : ""}. ¡Aprovechá!</div></div>`);
+  }
+  return out.join("");
+}
+
+const pedidoPendiente = () => (S.tmp.misSol||[]).find(x => x.estado === "pendiente" && Date.now() - x.creado < VENCE_SOLICITUD_MS) || null;
+const venceEn = creado => { const h = Math.max(0, Math.ceil((creado + VENCE_SOLICITUD_MS - Date.now()) / 3600e3)); return h <= 1 ? "en menos de 1 hora" : `en ${h} horas`; };
+function vCliente(){
+  const c = S.cliente, cfg = S.config, hoy = ahoraAR().fecha, n = nivelDe(c, cfg, hoy);
+  const tabs = [["premios","Premios"],["nivel","Mi nivel"],["invitar","Invitá a un amigo"],["historial","Movimientos"]];
+  let cuerpo = "";
+
+  if (S.tab === "premios"){
+    const activos = S.premios.filter(p=>p.activo).sort((a,b)=>a.puntos-b.puntos);
+    const pend = pedidoPendiente();
+    cuerpo = `${pend ? `<div class="aviso doble"><div class="e">🎁</div><div><b>Canje pendiente: ${esc(pend.premioNombre)}</b>Mostrale este código a quien te atiende en caja:<br><span class="codigo-canje">${esc(pend.codigo)}</span><br>Los ${fmtPts(pend.puntos)} puntos se descuentan cuando te lo entregan. Vence ${venceEn(pend.creado)}.<br><button class="link" data-a="cancelar-pedido" data-id="${esc(pend.id)}">Cancelar pedido</button></div></div>` : ""}
+    <div class="card">${activos.length ? activos.map(p => {
+      const pct = Math.min(100, Math.round(c.puntos / p.puntos * 100)), falta = p.puntos - c.puntos;
+      return `<div class="item">
+        <div class="ico">${icoPremio(p)}</div>
+        <div class="info">
+          <div class="nom">${esc(p.nombre)}</div>
+          ${p.descripcion?`<div class="desc">${esc(p.descripcion)}</div>`:""}
+          <div class="barra"><i style="width:${pct}%"></i></div>
+          <div class="estado ${falta<=0?"ya":""}">${falta<=0?"¡Ya lo podés canjear!":`Te faltan ${fmtPts(falta)} puntos`}</div>
+          ${falta<=0 && !pend ? `<button class="btn chico caramelo" data-a="pedir-solicitud" data-id="${esc(p.id)}" style="margin-top:8px">Canjear</button>` : ""}
+        </div>
+        <div class="costo">${fmtPts(p.puntos)} pts</div>
+      </div>`; }).join("") : `<div class="vacio">Pronto vas a ver los premios acá.</div>`}</div>`;
+  }
+
+  if (S.tab === "nivel"){
+    const b = c.beneficios || {}, mesAct = ahoraAR().mes, iconos = ["🌱","🔥","🏆"];
+    const ahoraT = ahoraAR(), espHoy = momentoEspecial(cfg, hoy, ahoraT.hhmm);
+    cuerpo = `<div class="card">
+      <h3>En ${nombreMes(n.mes)} sos nivel ${esc(n.nivel.nombre)}</h3>
+      <p class="ayuda">Porque en ${nombreMes(n.mesAnterior)} viniste ${n.visitas} ${n.visitas===1?"vez":"veces"}.</p>
+      <div class="cliente-box">⚡ ${n.nivel.extra ? `<b>Sumás ${n.nivel.extra}% más de puntos</b> en cada compra y <b>${n.nivel.extraSemana}%</b>` : `<b>Sumás ${n.nivel.extraSemana}% más de puntos</b>`} ${momentosTexto(cfg)}.${espHoy ? ` <b>¡Ahora es momento especial!</b>` : ""}</div>
+      ${n.nivel.regalo ? `<div class="cliente-box">☕ <b>${esc(n.nivel.regalo)} este mes:</b> ${b.regaloMes===mesAct?"ya lo usaste":"¡disponible! Pedilo en caja con tu DNI"}</div>` : ""}
+    </div>
+    <div class="card">
+      <h3>Tu nivel de ${nombreMes(n.mesSiguiente)}</h3>
+      <p class="ayuda">En ${nombreMes(n.mes)} llevás <b>${n.visitasMes} ${n.visitasMes===1?"visita":"visitas"}</b>. Con esto, en ${nombreMes(n.mesSiguiente)} serías nivel <b>${esc(n.proximo.nombre)}</b>.</p>
+      ${n.meta ? `<div class="barra"><i style="width:${Math.min(100, Math.round(n.visitasMes/n.meta.min*100))}%"></i></div>
+        <div class="estado">Te ${n.meta.min-n.visitasMes===1?"falta 1 visita":`faltan ${n.meta.min-n.visitasMes} visitas`} este mes para ser ${esc(n.meta.nombre)} en ${nombreMes(n.mesSiguiente)}</div>` : `<div class="estado ya">¡Ya aseguraste el nivel más alto para ${nombreMes(n.mesSiguiente)}!</div>`}
+    </div>
+    <div class="niveles">${n.niveles.map((x,i) => `
+      <div class="nivel ${i===n.idx?"on":""}">
+        <div class="t"><span>${iconos[i]||"⭐"} ${esc(x.nombre)}</span><span class="pill ${i===n.idx?"ok":""}">${i===n.idx?"Tu nivel":x.min===0?"Al sumarte":`${x.min}+ visitas al mes`}</span></div>
+        <p>${esc(beneficiosNivel(x, cfg))}</p>
+      </div>`).join("")}</div>
+    <div class="ayuda" style="margin:14px 4px 0;font-size:12px;line-height:1.5">
+      <b>Condiciones:</b> el nivel de cada mes se define por las visitas del mes anterior. Cuenta como visita una compra desde ${fmtPesos(cfg.visitaMinima)}, una por día como máximo. El regalo del mes se usa una vez dentro del mes y no se acumula. ${esc(cfg.condicionRegalo)} En los momentos especiales (${esc(momentosTexto(cfg))}) se aplica el extra especial en lugar del normal; no se suman.
+    </div>`;
+  }
+
+  if (S.tab === "invitar"){
+    const link = linkInvitacion(c.codigo || ""), texto = `¡Sumate al Club Nohel de ${NOMBRE_LOCAL}! ☕ Con mi código ${c.codigo}, en tu primera compra ganamos ${fmtPts(cfg.puntosReferido)} puntos cada uno: ${link}`;
+    cuerpo = c.codigo ? `<div class="card">
+      <h3>Invitá a un amigo</h3>
+      <p class="ayuda" style="font-size:15px">Cuando tu amigo/a se sume y haga su primera compra en Nohel, ganan <b>${fmtPts(cfg.puntosReferido)} puntos cada uno</b>.</p>
+      <div class="codigo">${esc(c.codigo)}</div>
+      <div class="acciones" style="margin-top:0">
+        <a class="btn wa" href="${waLink("", texto)}" target="_blank" rel="noopener">Compartir por WhatsApp</a>
+        <button class="btn sec" data-a="copiar-link">Copiar link de invitación</button>
+      </div>
+    </div>` : `<div class="card vacio">Tu código de invitación estará disponible pronto.</div>`;
+  }
+
+  if (S.tab === "historial") cuerpo = `<div class="card" id="lista-movs"><div class="vacio">Cargando…</div></div>`;
+
+  return `${topbar()}
+  <div class="card hero">
+    <div class="saludo"><span>Hola, ${esc(c.nombre)} 👋</span><span class="nivel-chip">${esc(n.nivel.nombre)}</span></div>
+    <div class="puntos">${fmtPts(c.puntos)}<span>puntos</span></div>
+    <div class="dni-chip">Decí tu DNI en caja o al mozo<br><b>${fmtDni(c.dni)}</b></div>
+  </div>
+  ${avisosCliente(c)}
+  <p class="reglas">Sumás 1 punto cada ${fmtPesos(cfg.pesosPorPunto)}, y <b>puntos extra ${esc(momentosTexto(cfg))}</b>.</p>
+  <div class="tabs">${tabs.map(([k,t])=>`<button class="tab ${S.tab===k?"on":""}" data-a="tab" data-v="${k}">${t}</button>`).join("")}</div>
+  ${cuerpo}`;
+}
+
+/* ---------- vista: panel del local ---------- */
+function cajaCliente(c){
+  const hoy = ahoraAR().fecha, n = nivelDe(c, S.config, hoy), dsv = diasSinVenir(c, hoy), cu = cumpleInfo(c.fechaNacimiento, hoy);
+  return `<div class="cliente-box"><b>${esc(c.nombre)} ${esc(c.apellido)}</b> <span class="pill">${esc(n.nivel.nombre)}</span><br>
+    DNI ${fmtDni(c.dni)} · Saldo <b>${fmtPts(c.puntos)} pts</b><br>
+    <span class="ayuda">${dsv===null?"Primera visita":`Última visita hace ${dsv} ${dsv===1?"día":"días"}`}${cu.enSemana?" · 🎂 semana de su cumple":""}</span>
+    ${beneficiosDisponibles(c, S.config).map(b => `<div style="margin-top:6px;font-weight:600;color:var(--violeta)">${b.ico} Le corresponde: ${esc(b.nombre)}</div>`).join("")}</div>`;
+}
+
+function vStaff(){
+  const admin = S.rol === "duena";
+  const tabs = [["cargar","Cargar puntos"],["canjear","Canjes"],["actividad","Actividad"]];
+  if (admin) tabs.push(["premios","Premios"],["socios","Socios"],["personal","Encargados"],["ajustes","Ajustes"]);
+  if (!admin && !tabs.some(([k]) => k === S.tab)) S.tab = "cargar";
+  const cfg = S.config, t = ahoraAR(), espS = momentoEspecial(cfg, t.fecha, t.hhmm), nivS = nivelesOrdenados(cfg);
+  let cuerpo = "";
+
+  if (S.tab==="cargar") cuerpo = `
+    ${espS ? `<div class="aviso doble"><div class="e">⚡</div><div><b>Momento especial hasta ${espS.hasta}</b>${nivS.map(x=>`${esc(x.nombre)} +${x.extraSemana}%`).join(" · ")}. Se aplica solo.</div></div>` : ""}
+    <div class="card">
+      <h3>Cargar puntos</h3>
+      <form id="f-cargar" novalidate>
+        <label for="c-dni">DNI del cliente</label>
+        <input id="c-dni" inputmode="numeric" placeholder="Ej: 30111222" autocomplete="off">
+        <label>Foto del ticket</label>
+        <label class="btn sec" for="c-ticket" style="margin:0;font-weight:600">📷 Sacar o elegir foto del ticket</label>
+        <input id="c-ticket" type="file" accept="image/*" capture="environment" hidden>
+        <div id="c-ticket-prev" class="foto-prev">${S.tmp.ticket ? `<img src="${S.tmp.ticket}" alt="Ticket"><button type="button" class="link" data-a="quitar-ticket">Quitar foto</button>` : ""}</div>
+        <div class="ocr" id="c-ocr"></div>
+        <label for="c-monto">Monto de la compra ($)</label>
+        <input id="c-monto" inputmode="decimal" placeholder="Ej: 8500" autocomplete="off">
+        <p class="ayuda" id="c-preview">1 punto cada ${fmtPesos(cfg.pesosPorPunto)}, más el extra de su nivel</p>
+        <div class="err" id="c-err"></div>
+        <button class="btn caramelo" type="submit">Continuar</button>
+      </form>
+    </div>`;
+
+  if (S.tab==="canjear"){
+    const c = S.tmp.canjeCliente;
+    let extra = "";
+    if (c){
+      const bens = beneficiosDisponibles(c, cfg);
+      const premios = S.premios.filter(p=>p.activo).sort((a,b)=>a.puntos-b.puntos);
+      extra = `
+      <div class="card"><h3 style="margin-bottom:12px">Regalos disponibles</h3>${bens.length ? bens.map(b => `
+        <div class="item"><div class="ico">${b.ico}</div><div class="info"><div class="nom">${esc(b.nombre)}</div><div class="desc">${esc(b.motivo)}</div></div>
+        <button class="btn chico caramelo" data-a="pedir-beneficio" data-id="${b.tipo}">Entregar</button></div>`).join("") : `<div class="vacio" style="padding:4px 0">No tiene regalos pendientes.</div>`}</div>
+      <div class="card"><h3 style="margin-bottom:12px">Canjear con puntos</h3>${premios.map(p => `
+        <div class="item">
+          <div class="ico">${icoPremio(p)}</div>
+          <div class="info"><div class="nom">${esc(p.nombre)}</div><div class="desc">${fmtPts(p.puntos)} pts</div></div>
+          <button class="btn chico ${c.puntos>=p.puntos?"":"sec"}" data-a="pedir-canje" data-id="${esc(p.id)}" ${c.puntos>=p.puntos?"":"disabled"}>Canjear</button>
+        </div>`).join("") || `<div class="vacio">No hay premios activos.</div>`}</div>`;
+    }
+    cuerpo = `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h3>Pedidos de canje</h3><button class="link" data-a="refrescar">Actualizar</button></div>
+      <div id="lista-pedidos"><div class="vacio">Cargando…</div></div>
+    </div>
+    <div class="card">
+      <h3>Canje directo y regalos</h3>
+      <p class="ayuda">Para clientes que no pidieron el canje desde la app.</p>
+      <form id="f-buscar-canje" novalidate>
+        <label for="k-dni">DNI del cliente</label>
+        <div class="fila"><input id="k-dni" inputmode="numeric" placeholder="Ej: 30111222" value="${esc(c?.dni||"")}" autocomplete="off"><button class="btn" type="submit" style="flex:0 0 auto;width:auto">Buscar</button></div>
+        <div class="err" id="k-err"></div>
+      </form>
+      ${c ? cajaCliente(c) : ""}
+    </div>${extra}`;
+  }
+
+  if (S.tab==="personal") cuerpo = `
+    <div class="card">
+      <h3>Encargados</h3>
+      <p class="ayuda">Estas personas entran con su Gmail y pueden <b>cargar puntos</b> (con foto del ticket o monto) y <b>validar canjes</b>. Premios, Socios, Encargados y Ajustes los ves solo vos (${esc(DUENA)}).</p>
+      <div id="lista-staff" style="margin-top:10px"><div class="vacio">Cargando…</div></div>
+      <form id="f-staff" novalidate>
+        <label for="s-email">Gmail del encargado/a</label>
+        <input id="s-email" type="email" placeholder="nombre@gmail.com" autocomplete="off">
+        <div class="err" id="s-err"></div>
+        <button class="btn" type="submit" style="margin-top:6px">Dar acceso</button>
+      </form>
+    </div>`;
+
+  if (S.tab==="actividad") cuerpo = `<div class="card" id="lista-movs"><div class="vacio">Cargando…</div></div>`;
+
+  if (S.tab==="socios"){
+    const f = S.socios.filtro;
+    const filtros = [["todos","Todos"],["cumple","Cumplen esta semana"],["inactivos",`Sin venir ${cfg.diasInactivo}+ días`]];
+    const msg = S.socios.msg ?? (f==="cumple" ? cfg.msgCumple : f==="inactivos" ? cfg.msgVuelta : cfg.msgSemana);
+    cuerpo = `
+    <div class="tabs" style="margin-top:-4px">${filtros.map(([k,t])=>`<button class="tab ${f===k?"on":""}" data-a="filtro-socios" data-v="${k}">${t}</button>`).join("")}</div>
+    <div class="card">
+      <label for="m-texto" style="margin-top:0">Mensaje de WhatsApp</label>
+      <textarea id="m-texto">${esc(msg)}</textarea>
+      <p class="ayuda">{nombre} se reemplaza por el nombre de cada socio. Tocá "Enviar" en cada uno y se abre WhatsApp con el mensaje listo.</p>
+      ${f!=="todos" ? `<button class="link" data-a="guardar-msg">Guardar como mensaje por defecto</button>` : ""}
+    </div>
+    <div class="card">
+      <input id="m-busca" placeholder="Buscar por nombre o DNI" value="${esc(S.socios.busca)}" style="margin-bottom:12px">
+      <div id="lista-socios"><div class="vacio">Cargando…</div></div>
+    </div>
+    <div class="fila"><button class="btn sec" data-a="copiar-numeros">Copiar números</button><button class="btn sec" data-a="exportar-csv">Copiar planilla</button></div>
+    <p class="ayuda">Para la agenda semanal a todos juntos: copiá los números y armá una lista de difusión en WhatsApp Business (le llega a quienes te tienen agendado).</p>`;
+  }
+
+  if (S.tab==="premios") cuerpo = `
+    <button class="btn caramelo" data-a="editar-premio" style="margin-bottom:10px">+ Nuevo premio</button>
+    <button class="btn sec" data-a="premios-sugeridos" style="margin-bottom:14px">Cargar el catálogo de Nohel</button>
+    <div class="card">${S.premios.length ? [...S.premios].sort((a,b)=>a.puntos-b.puntos).map(p=>`
+      <div class="item">
+        <div class="ico">${icoPremio(p)}</div>
+        <div class="info"><div class="nom">${esc(p.nombre)}</div><div class="desc">${fmtPts(p.puntos)} pts · ${TIPOS[p.tipo]||"Premio"} ${p.activo?"":'· <span class="pill">Oculto</span>'}</div></div>
+        <button class="btn chico sec" data-a="editar-premio" data-id="${esc(p.id)}">Editar</button>
+      </div>`).join("") : `<div class="vacio">Todavía no cargaste premios.</div>`}</div>`;
+
+  if (S.tab==="ajustes"){
+    const niv = [...cfg.niveles].sort((a,b)=>a.min-b.min);
+    cuerpo = `
+    <form id="f-config" novalidate>
+      <div class="card">
+        <h3>Puntos</h3>
+        <label for="a-ppp">Pesos por cada punto</label>
+        <input id="a-ppp" inputmode="numeric" value="${esc(cfg.pesosPorPunto)}">
+        <p class="ayuda">Ej: 100 → una compra de $8.500 suma 85 puntos.</p>
+        <label for="a-franjas">Momentos especiales: horarios de todos los días</label>
+        <input id="a-franjas" value="${esc((cfg.franjas||[]).map(f=>`${f.desde}-${f.hasta}`).join(", "))}" placeholder="08:00-10:00, 13:00-16:00">
+        <p class="ayuda">En estos horarios y en los días de la "semana extra" (más abajo), cada nivel suma su % especial.</p>
+      </div>
+      <div class="card">
+        <h3>Niveles</h3>
+        <p class="ayuda">El nivel de cada mes sale de las visitas del mes anterior.</p>
+        <div class="fila">
+          <div><label for="a-vmin">Compra mínima para contar visita ($)</label><input id="a-vmin" inputmode="numeric" value="${esc(cfg.visitaMinima)}"></div>
+        </div>
+        <p class="ayuda">Máximo una visita por día.</p>
+        ${niv.map((x,i)=>`
+          <div style="border-top:1px solid var(--linea);margin-top:14px;padding-top:4px">
+          <div class="fila"><div><label for="n-nom-${i}">Nivel ${i+1}</label><input id="n-nom-${i}" value="${esc(x.nombre)}"></div>
+          <div style="flex:0 0 120px"><label for="n-min-${i}">Visitas al mes</label><input id="n-min-${i}" inputmode="numeric" value="${esc(x.min)}" ${i===0?"disabled":""}></div></div>
+          <div class="fila"><div><label for="n-ext-${i}">% extra siempre</label><input id="n-ext-${i}" inputmode="numeric" value="${esc(x.extra)}"></div>
+          <div><label for="n-sem-${i}">% extra en momentos especiales</label><input id="n-sem-${i}" inputmode="numeric" value="${esc(x.extraSemana)}"></div></div>
+          ${i>0 ? `<label for="n-reg-${i}">Regalo del mes</label><input id="n-reg-${i}" value="${esc(x.regalo)}">` : ""}
+          </div>`).join("")}
+        <div class="fila" style="margin-top:6px">
+          <div><label for="a-sd">Días especiales: desde el día</label><input id="a-sd" inputmode="numeric" value="${esc(cfg.semanaExtra.desde)}"></div>
+          <div><label for="a-sh">hasta el día</label><input id="a-sh" inputmode="numeric" value="${esc(cfg.semanaExtra.hasta)}"></div>
+        </div>
+        <label for="a-cond">Condición de los regalos</label><input id="a-cond" value="${esc(cfg.condicionRegalo)}">
+      </div>
+      <div class="card">
+        <h3>Invitaciones y vuelta</h3>
+        <label for="a-ref">Puntos para cada uno al invitar a un amigo</label>
+        <input id="a-ref" inputmode="numeric" value="${esc(cfg.puntosReferido)}">
+        <label for="a-inact">Días sin venir para considerarlo inactivo</label>
+        <input id="a-inact" inputmode="numeric" value="${esc(cfg.diasInactivo)}">
+        <label for="a-vuelta">Descuento en toda la carta al volver (%)</label>
+        <input id="a-vuelta" inputmode="numeric" value="${esc(cfg.descuentoVuelta)}">
+        <p class="ayuda">Aparece en caja como regalo para entregar, una vez por cada vez que vuelve. Poné 0 para desactivarlo.</p>
+        <label for="a-wa">WhatsApp del local (para reservas de cumple)</label>
+        <input id="a-wa" type="tel" value="${esc(cfg.whatsappLocal ? fmtWa(cfg.whatsappLocal) : "")}" placeholder="Ej: 11 2345 6789">
+      </div>
+      <div class="card">
+        <h3>Avisos automáticos por mail</h3>
+        <p class="ayuda">Llegan solos al Gmail de cada socio. Todos llevan un link para darse de baja. Los textos de cumple y "te extrañamos" se editan en Socios.</p>
+        ${AVISOS.map(([k,t,d]) => `
+          <div class="mov"><label style="display:flex;gap:10px;align-items:flex-start;margin:0;font-weight:600;flex:1;cursor:pointer">
+            <input type="checkbox" id="m-${k}" style="width:auto;margin-top:3px" ${(cfg.mails||{})[k]!==false?"checked":""}>
+            <span>${t}<small style="display:block;font-weight:400;color:var(--gris);font-size:13px">${d}</small></span></label>
+            <span style="display:flex;flex-direction:column;align-items:flex-end;gap:2px">
+              <button class="link" type="button" data-a="ver-mail" data-id="${k}">Ver ejemplo</button>
+              <button class="link" type="button" data-a="editar-mail" data-id="${k}">Editar texto</button></span></div>`).join("")}
+      </div>
+      <button class="btn" type="submit" style="margin-bottom:14px">Guardar ajustes</button>
+    </form>
+    ${api.demo ? `<button class="btn sec" data-a="reiniciar-demo">Reiniciar datos de la demo</button>` : ""}`;
+  }
+
+  return `${topbar()}
+  <div class="rol-banner">${admin ? "Administración · solo vos" : "Panel de encargados"}</div>
+  <div class="tabs">${tabs.map(([k,tt])=>`<button class="tab ${S.tab===k?"on":""}" data-a="tab" data-v="${k}">${tt}</button>`).join("")}</div>
+  ${cuerpo}`;
+}
+
+function filaMov(m, conCliente){
+  const cls = m.puntos > 0 ? "mas" : m.puntos < 0 ? "menos" : "cero";
+  const pre = {canje:"Canje: ", beneficio:"Regalo: "}[m.tipo] || "";
+  return `<div class="mov"><div>${pre}${esc(m.detalle)}${m.monto?` · ${fmtPesos(m.monto)}`:""}
+    <small>${fmtFecha(m.fecha)}${conCliente?` · DNI ${fmtDni(m.dni)}`:""}</small></div>
+    ${conCliente && m.ticket ? `<button class="link" data-a="ver-ticket" data-id="${esc(m.id)}" style="padding:0;font-size:13px">📷 Ver ticket</button>` : ""}</div>
+    <div class="${cls}">${m.puntos>0?"+":""}${m.puntos?fmtPts(m.puntos):"sin puntos"}</div></div>`;
+}
+
+/* ---------- socios ---------- */
+function sociosFiltrados(lista){
+  const hoy = ahoraAR().fecha, cfg = S.config, f = S.socios.filtro, q = S.socios.busca.trim().toLowerCase();
+  return lista.filter(c => {
+    if (f === "cumple" && !cumpleInfo(c.fechaNacimiento, hoy).enSemana) return false;
+    if (f === "inactivos"){ const u = ultimaCompraDe(c) || isoDeMs(c.creado||Date.now()); if (diasEntre(u, hoy) < cfg.diasInactivo) return false; }
+    if (q && !(`${c.nombre} ${c.apellido}`.toLowerCase().includes(q) || c.dni.includes(q))) return false;
+    return true;
+  }).sort((a,b) => `${a.nombre} ${a.apellido}`.localeCompare(`${b.nombre} ${b.apellido}`));
+}
+function pintarSocios(){
+  const el = $("#lista-socios"); if (!el || !S.tmp.clientes) return;
+  const hoy = ahoraAR().fecha, lista = sociosFiltrados(S.tmp.clientes), msg = $("#m-texto")?.value || "";
+  el.innerHTML = lista.length ? `<p class="ayuda" style="margin:0 0 8px">${lista.length} ${lista.length===1?"socio":"socios"}</p>` + lista.map(c => {
+    const n = nivelDe(c, S.config, hoy), dsv = diasSinVenir(c, hoy), cu = cumpleInfo(c.fechaNacimiento, hoy);
+    return `<div class="mov"><div>${esc(c.nombre)} ${esc(c.apellido)} <span class="pill">${esc(n.nivel.nombre)}</span>
+      <small>${fmtPts(c.puntos)} pts · ${dsv===null?"sin visitas":`vino hace ${dsv} d`} · cumple ${fmtDia(c.fechaNacimiento)}${cu.enSemana?" 🎂":""}</small></div>
+      ${c.whatsapp ? `<a class="btn chico wa" href="${waLink(c.whatsapp, plantilla(msg, c))}" target="_blank" rel="noopener">Enviar</a>` : `<span class="pill">Sin WhatsApp</span>`}</div>`;
+  }).join("") : `<div class="vacio">No hay socios en esta lista.</div>`;
+}
+
+/* ---------- render ---------- */
+async function render(){
+  $("#banner").innerHTML = api?.demo ? `<div class="demo-banner">Modo demo · los datos quedan solo en este dispositivo</div>` : "";
+  const app = $("#app");
+  if (S.vista==="cargando") { app.innerHTML = `<div class="spinner"></div>`; return; }
+  app.innerHTML = {login:vLogin, registro:vRegistro, cliente:vCliente, staff:vStaff}[S.vista]();
+
+  if (S.vista==="cliente" && S.tab==="historial"){
+    const movs = await api.movimientosDe(S.user.uid).catch(()=>[]);
+    const el = $("#lista-movs"); if (el) el.innerHTML = movs.length ? movs.map(m=>filaMov(m,false)).join("") : `<div class="vacio">Todavía no tenés movimientos.</div>`;
+  }
+  if (S.vista==="staff" && S.tab==="actividad"){
+    const movs = await api.movimientosRecientes().catch(()=>[]);
+    const el = $("#lista-movs"); if (el) el.innerHTML = movs.length ? movs.map(m=>filaMov(m,true)).join("") : `<div class="vacio">Sin movimientos todavía.</div>`;
+  }
+  if (S.vista==="staff" && S.tab==="socios"){
+    S.tmp.clientes = await api.listClientes().catch(()=>[]);
+    pintarSocios();
+  }
+  if (S.vista==="staff" && S.tab==="personal"){
+    const lista = await api.listStaff().catch(()=>[]);
+    const el = $("#lista-staff"); if (el) el.innerHTML = `<div class="mov"><div>${esc(DUENA)}<small>Dueña · acceso total</small></div><span class="pill ok">Vos</span></div>` + lista.filter(x => x.email !== DUENA).map(x=>`
+      <div class="mov"><div>${esc(x.email)}<small>Encargado/a · carga puntos y valida canjes</small></div>
+      <button class="link" data-a="quitar-staff" data-id="${esc(x.email)}">Quitar</button></div>`).join("");
+  }
+  if (S.vista==="staff" && S.tab==="canjear") pintarPedidos();
+}
+
+/* ---------- pedidos de canje (panel) ---------- */
+const haceCuanto = ms => { const m = Math.round((Date.now() - ms) / 60000); return m < 1 ? "recién" : m < 60 ? `hace ${m} min` : `hace ${Math.round(m/60)} h`; };
+async function pintarPedidos(){
+  const el = $("#lista-pedidos"); if (!el) return;
+  const lista = await api.solicitudesPendientes().catch(() => null);
+  if (!$("#lista-pedidos")) return;
+  S.tmp.pedidos = lista || [];
+  el.innerHTML = lista === null ? `<div class="vacio">No se pudieron cargar los pedidos.</div>`
+    : !lista.length ? `<div class="vacio">No hay pedidos pendientes.</div>`
+    : lista.map(p => `<div class="pedido">
+        <div style="display:flex;justify-content:space-between;gap:10px"><div><b>${esc(p.premioNombre)}</b><br><span class="ayuda" style="margin:0">${esc(p.nombre)} · DNI ${fmtDni(p.dni)} · ${haceCuanto(p.creado)}</span></div><div class="costo" style="font-weight:800">${fmtPts(p.puntos)} pts</div></div>
+        <div class="fila" style="margin-top:10px"><button class="btn chico" data-a="validar-pedido" data-id="${esc(p.id)}">Validar y entregar</button><button class="btn chico sec" data-a="rechazar-pedido" data-id="${esc(p.id)}">Rechazar</button></div>
+      </div>`).join("");
+}
+
+/* ---------- acciones ---------- */
+/* En la demo no hay Google de verdad: esta ventana imita el selector de cuentas de Google.
+   La app decide sola qué mostrar según el mail (dueña, encargado o cliente), igual que en la versión real. */
+function loginDemo(){
+  const cuentas = [[DUENA,"Dueña de Nohel"],["encargada@gmail.com","Encargada"],["lucia@gmail.com","Lucía Gómez"],["juan@gmail.com","Juan Pérez"],["pedro@gmail.com","Pedro Ruiz"]];
+  const ini = n => n.split(" ").map(x=>x[0]).join("").slice(0,2).toUpperCase();
+  hoja(`<div style="text-align:center"><svg width="22" height="22" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+      <h3 style="margin:6px 0 2px">Elegí una cuenta</h3><p class="ayuda" style="margin:0 0 10px">para ir a Club Nohel</p></div>
+    ${cuentas.map(([em, nom]) => `<button class="mov" data-a="demo-login" data-id="${em}" style="width:100%;background:none;border-left:0;border-right:0;border-bottom:0;cursor:pointer;text-align:left;justify-content:flex-start;gap:12px">
+      <span style="flex:none;width:34px;height:34px;border-radius:50%;background:var(--violeta);color:var(--crema-n);display:grid;place-items:center;font-size:13px;font-weight:700">${ini(nom)}</span>
+      <span><b style="font-size:15px">${esc(nom)}</b><small>${esc(em)}</small></span></button>`).join("")}
+    <div class="mov" style="display:block">
+      <label for="d-email" style="margin:0 0 6px">Usar otra cuenta</label>
+      <div class="fila"><input id="d-email" type="email" placeholder="tucorreo@gmail.com"><button class="btn chico" data-a="demo-cliente" style="flex:0 0 auto">Siguiente</button></div>
+    </div>
+    <p class="ayuda" style="text-align:center;margin-top:12px">Demo: en la app publicada esta ventana es la de Google.</p>`);
+}
+
+async function enviarRegistro(){
+  const nombre = $("#r-nombre").value.trim(), apellido = $("#r-apellido").value.trim();
+  const dni = soloDigitos($("#r-dni").value), nac = $("#r-nac").value, wa = normalizarWa($("#r-wa").value), e = $("#r-err");
+  if (!nombre || !apellido || !dni || !nac || !$("#r-wa").value.trim()) return e.textContent = "Completá todos los campos.";
+  if (!dniValido(dni)) return e.textContent = "El DNI tiene que tener 7 u 8 números.";
+  if (!wa) return e.textContent = "Revisá el WhatsApp: código de área + número, sin 0 ni 15 (10 números).";
+  if (nac < "1900-01-01") return e.textContent = "Revisá la fecha de nacimiento.";
+  if (edad(nac) < EDAD_MINIMA) return e.textContent = `Club Nohel es solo para mayores de ${EDAD_MINIMA} años.`;
+  e.textContent = ""; const b = $("#f-registro button"); b.disabled = true; b.textContent = "Creando…";
+  const data = {nombre, apellido, dni, whatsapp:wa, fechaNacimiento:nac, email:S.user.email, codigo:nuevoCodigo()};
+  if (S.ref && await api.codigoExiste(S.ref)) data.referidoPor = S.ref;
+  try {
+    await api.registrar(S.user.uid, data);
+    S.cliente = await api.getCliente(S.user.uid); S.vista = "cliente"; S.tab = "premios"; S.modoStaff = false;
+    try { history.replaceState(null, "", location.pathname); } catch(_){}
+    toast("¡Bienvenido/a al Club Nohel!"); render();
+  } catch(err){ e.textContent = ["dni-tomado","email-tomado"].includes(err.code) ? err.message : "No se pudo crear la cuenta. Probá de nuevo."; b.disabled = false; b.textContent = "Crear mi cuenta"; }
+}
+
+async function enviarCarga(){
+  const dni = soloDigitos($("#c-dni").value), monto = parseMonto($("#c-monto").value), e = $("#c-err");
+  if (!dniValido(dni)) return e.textContent = "Ingresá un DNI de 7 u 8 números.";
+  if (!(monto > 0)) return e.textContent = "Ingresá el monto de la compra.";
+  if (Math.floor(monto / S.config.pesosPorPunto) < 1) return e.textContent = `El monto mínimo para sumar es ${fmtPesos(S.config.pesosPorPunto)}.`;
+  e.textContent = "Buscando…";
+  const c = await api.clientePorDni(dni).catch(()=>null);
+  if (!c) return e.textContent = "No hay ningún cliente con ese DNI. Invitalo a sumarse al Club.";
+  if (c.uid === S.user.uid) return e.textContent = "No podés cargarte puntos a vos mismo/a: pedíselo a otra persona del local.";
+  e.textContent = "";
+  const r = calcularCarga(c, monto, S.config);
+  S.tmp.carga = {dni, monto};
+  const hace = c.ultimaCarga ? Date.now() - c.ultimaCarga : Infinity;
+  hoja(`<h3>Confirmar carga</h3>
+    ${hace < AVISO_DOBLE_CARGA_MS ? `<div class="aviso vuelta" style="margin:10px 0 0"><div class="e">⚠️</div><div><b>Ojo: posible carga repetida</b>A este DNI se le cargó una compra ${haceCuanto(c.ultimaCarga)}. Confirmá solo si es otra compra.</div></div>` : ""}
+    ${monto >= MONTO_ALTO ? `<div class="aviso vuelta" style="margin:10px 0 0"><div class="e">⚠️</div><div><b>Monto alto: ${fmtPesos(monto)}</b>Revisá que no sobre un cero.</div></div>` : ""}
+    ${cajaCliente(c)}
+    ${S.tmp.ticket ? `<div class="foto-prev"><img src="${S.tmp.ticket}" alt="Ticket" style="max-height:140px"></div>` : `<p class="ayuda">Sin foto del ticket.</p>`}
+    <div class="desglose">
+      <div><span>Compra de ${fmtPesos(monto)}</span><span>${fmtPts(r.base)} pts</span></div>
+      ${r.pct ? `<div><span>Nivel ${esc(r.nivel.nombre)} +${r.pct}%${r.especial?" (momento especial)":""}</span><span>+${fmtPts(r.extraPts)} pts</span></div>` : ""}
+      ${r.bono ? `<div><span>🎉 Bono de invitación</span><span>+${fmtPts(r.bono)} pts</span></div>` : ""}
+    </div>
+    <div class="grande" style="color:var(--ok)">+${fmtPts(r.puntos + r.bono)} puntos</div>
+    ${r.bono ? `<p class="ayuda">Quien lo invitó también recibe ${fmtPts(r.bono)} puntos.</p>` : ""}
+    <p class="ayuda">${r.cuentaVisita ? "✔ Cuenta como visita para el nivel." : `No cuenta como visita para el nivel (compra menor a ${fmtPesos(S.config.visitaMinima)}).`}</p>
+    <div class="acciones"><button class="btn caramelo" data-a="confirmar-carga">Confirmar</button><button class="btn sec" data-a="cerrar-hoja">Cancelar</button></div>`);
+}
+
+async function confirmarCarga(btn){
+  const {dni, monto} = S.tmp.carga; btn.disabled = true;
+  try {
+    const {cliente, r} = await api.cargar({dni, monto, staff:S.user.email, ticket:S.tmp.ticket || null});
+    cerrarHoja(); toast(`+${fmtPts(r.puntos + r.bono)} pts a ${cliente.nombre}. Nuevo saldo: ${fmtPts(cliente.puntos)}`);
+    S.tmp.ticket = null; S.tmp.ocrId = (S.tmp.ocrId||0) + 1;
+    $("#c-dni").value = ""; $("#c-monto").value = ""; $("#c-ticket-prev").innerHTML = ""; $("#c-ocr").textContent = ""; $("#c-dni").focus();
+  } catch(e){ btn.disabled = false; toast(e.message || "No se pudo cargar.", true); }
+}
+
+async function buscarCanje(){
+  const dni = soloDigitos($("#k-dni").value), e = $("#k-err");
+  if (!dniValido(dni)) return e.textContent = "Ingresá un DNI de 7 u 8 números.";
+  e.textContent = "Buscando…";
+  let c = await api.clientePorDni(dni).catch(()=>null);
+  if (c && c.uid === S.user.uid){ c = null; setTimeout(()=>{ $("#k-err").textContent = "No podés canjear ni entregarte regalos a vos mismo/a."; }); }
+  S.tmp.canjeCliente = c; render();
+  if (!c) setTimeout(()=>{ $("#k-dni").value = dni; $("#k-err").textContent = "No hay ningún cliente con ese DNI."; });
+}
+
+function pedirCanje(id){
+  const p = S.premios.find(x=>x.id===id), c = S.tmp.canjeCliente;
+  hoja(`<h3>Confirmar canje</h3>
+    ${cajaCliente(c)}
+    <p style="margin:16px 0 0">${ICONOS[p.tipo]||"🎁"} <b>${esc(p.nombre)}</b></p>
+    <div class="grande" style="color:var(--error)">−${fmtPts(p.puntos)} puntos</div>
+    <p class="ayuda">Le quedan ${fmtPts(c.puntos - p.puntos)} pts.</p>
+    <div class="acciones"><button class="btn caramelo" data-a="confirmar-canje" data-id="${esc(p.id)}">Confirmar canje</button><button class="btn sec" data-a="cerrar-hoja">Cancelar</button></div>`);
+}
+async function confirmarCanje(btn){
+  const p = S.premios.find(x=>x.id===btn.dataset.id); btn.disabled = true;
+  try {
+    const c = await api.canjear({dni:S.tmp.canjeCliente.dni, premio:p, staff:S.user.email});
+    S.tmp.canjeCliente = {...S.tmp.canjeCliente, ...c};
+    cerrarHoja(); toast(`Canjeado: ${p.nombre}. Le quedan ${fmtPts(c.puntos)} pts`); render();
+  } catch(e){ btn.disabled = false; toast(e.message || "No se pudo canjear.", true); }
+}
+function pedirBeneficio(tipo){
+  const c = S.tmp.canjeCliente, b = beneficiosDisponibles(c, S.config).find(x=>x.tipo===tipo);
+  hoja(`<h3>Entregar regalo</h3>
+    ${cajaCliente(c)}
+    <p style="margin:16px 0 0;font-size:18px">${b.ico} <b>${esc(b.nombre)}</b></p>
+    <p class="ayuda">${esc(b.motivo.replace(/\.$/,""))}. No descuenta puntos. Queda registrado para que no se entregue dos veces.</p>
+    <div class="acciones"><button class="btn caramelo" data-a="confirmar-beneficio" data-id="${tipo}">Confirmar entrega</button><button class="btn sec" data-a="cerrar-hoja">Cancelar</button></div>`);
+}
+async function confirmarBeneficio(btn){
+  btn.disabled = true;
+  try {
+    const c = await api.entregarBeneficio({dni:S.tmp.canjeCliente.dni, tipo:btn.dataset.id, staff:S.user.email});
+    S.tmp.canjeCliente = {...S.tmp.canjeCliente, ...c};
+    cerrarHoja(); toast("Regalo entregado ✔"); render();
+  } catch(e){ btn.disabled = false; toast(e.message || "No se pudo registrar.", true); }
+}
+
+function editarPremio(id){
+  const p = S.premios.find(x=>x.id===id) || {nombre:"",descripcion:"",puntos:"",tipo:"gratis",activo:true};
+  S.tmp.fotoPremio = p.imagen || "";
+  hoja(`<h3>${id?"Editar premio":"Nuevo premio"}</h3>
+    <form id="f-premio" data-id="${esc(id||"")}" novalidate>
+      <label>Foto</label>
+      <div class="foto-prev" id="p-foto-prev">${p.imagen ? `<img src="${esc(p.imagen)}" alt="">` : `<span class="ayuda">Sin foto: se muestra un ícono.</span>`}</div>
+      <div class="fila"><label class="btn sec chico" for="p-foto" style="margin:0;flex:0 0 auto">📷 Elegir foto</label><button type="button" class="link" data-a="quitar-foto" style="flex:0 0 auto">Quitar foto</button></div>
+      <input id="p-foto" type="file" accept="image/*" hidden>
+      <label for="p-nombre">Nombre</label><input id="p-nombre" value="${esc(p.nombre)}" placeholder="Ej: Cookie de la casa">
+      <label for="p-desc">Descripción (opcional)</label><input id="p-desc" value="${esc(p.descripcion||"")}">
+      <div class="fila">
+        <div><label for="p-pts">Puntos</label><input id="p-pts" inputmode="numeric" value="${esc(p.puntos)}"></div>
+        <div><label for="p-tipo">Tipo</label><select id="p-tipo">${Object.entries(TIPOS).map(([k,t])=>`<option value="${k}" ${p.tipo===k?"selected":""}>${t}</option>`).join("")}</select></div>
+      </div>
+      <label style="display:flex;gap:10px;align-items:center;font-weight:500"><input type="checkbox" id="p-activo" style="width:auto" ${p.activo?"checked":""}> Visible para los clientes</label>
+      <div class="err" id="p-err"></div>
+      <div class="acciones">
+        <button class="btn" type="submit">Guardar</button>
+        ${id?`<button class="btn sec" type="button" data-a="confirmar-borrar-premio" data-id="${esc(id)}" style="color:var(--error)">Eliminar premio</button>`:""}
+      </div>
+    </form>`);
+}
+async function guardarPremio(form){
+  const nombre = $("#p-nombre").value.trim(), pts = parseInt(soloDigitos($("#p-pts").value),10);
+  if (!nombre || !(pts>0)) return $("#p-err").textContent = "Poné un nombre y una cantidad de puntos.";
+  try {
+    const datos = {id:form.dataset.id||undefined, nombre, descripcion:$("#p-desc").value.trim(), puntos:pts, tipo:$("#p-tipo").value, activo:$("#p-activo").checked};
+    if (S.tmp.fotoPremio) datos.imagen = S.tmp.fotoPremio;
+    const b = form.querySelector('button[type=submit]'); b.disabled = true; b.textContent = "Guardando…";
+    await api.savePremio(datos);
+    S.premios = await api.listPremios(); cerrarHoja(); toast("Premio guardado"); render();
+  } catch(e){ $("#p-err").textContent = "No se pudo guardar. Si la foto es muy pesada, probá con otra."; const b = form.querySelector('button[type=submit]'); b.disabled = false; b.textContent = "Guardar"; }
+}
+
+async function guardarConfig(){
+  const num = id => parseInt(soloDigitos($(id).value), 10);
+  const ppp = num("#a-ppp"), ref = num("#a-ref"), inact = num("#a-inact"), vuelta = num("#a-vuelta");
+  if (!(ppp>0) || !(ref>=0) || !(inact>0)) return toast("Revisá los números: tienen que ser mayores a 0.", true);
+  if (!(vuelta>=0 && vuelta<=100)) return toast("El descuento al volver tiene que ser entre 0 y 100.", true);
+  const franjas = [];
+  for (const parte of $("#a-franjas").value.split(",").map(s=>s.trim()).filter(Boolean)){
+    const m = parte.match(/^(\d{1,2})(?::(\d{2}))?\s*-\s*(\d{1,2})(?::(\d{2}))?$/);
+    if (!m) return toast(`No entiendo el horario "${parte}". Usá 08:00-10:00`, true);
+    const h = (a,b) => `${String(+a).padStart(2,"0")}:${b||"00"}`;
+    franjas.push({desde:h(m[1],m[2]), hasta:h(m[3],m[4])});
+  }
+  const niveles = [0,1,2].map(i => i===0
+    ? {nombre:$(`#n-nom-0`).value.trim() || "Grano", min:0, extra:num("#n-ext-0")||0, extraSemana:num("#n-sem-0")||0, regalo:""}
+    : {nombre:$(`#n-nom-${i}`).value.trim() || CONFIG_BASE.niveles[i].nombre, min:num(`#n-min-${i}`),
+       extra:num(`#n-ext-${i}`)||0, extraSemana:num(`#n-sem-${i}`)||0, regalo:$(`#n-reg-${i}`).value.trim()});
+  const visitaMinima = num("#a-vmin"), sd = num("#a-sd"), sh = num("#a-sh");
+  if (!(visitaMinima>0)) return toast("Poné la compra mínima para contar una visita.", true);
+  if (!(sd>=1 && sh<=31 && sd<=sh)) return toast("Revisá los días de la semana extra (ej: 20 y 25).", true);
+  if (!(niveles[1].min > 0 && niveles[2].min > niveles[1].min)) return toast("Las visitas de cada nivel tienen que ir subiendo.", true);
+  const waTxt = $("#a-wa").value.trim(), wa = waTxt ? normalizarWa(waTxt) : "";
+  if (waTxt && !wa) return toast("Revisá el WhatsApp del local (10 números con código de área).", true);
+  const mails = Object.fromEntries(AVISOS.map(([k]) => [k, $(`#m-${k}`).checked]));
+  const urlApp = api.demo ? (S.config.urlApp || "") : location.origin;
+  const c = {pesosPorPunto:ppp, franjas, niveles, puntosReferido:ref, diasInactivo:inact, multVuelta:1, descuentoVuelta:vuelta, whatsappLocal:wa, mails, urlApp, visitaMinima, semanaExtra:{desde:sd, hasta:sh}, condicionRegalo:$("#a-cond").value.trim()};
+  try { await api.setConfig(c); Object.assign(S.config, c); toast("Ajustes guardados"); render(); }
+  catch(e){ toast("No se pudo guardar.", true); }
+}
+
+function verMail(tipo, borrador){
+  const cfg = borrador ? {...S.config, textosMail:{...(S.config.textosMail||{}), [tipo]:borrador}} : S.config;
+  const hoyF = ahoraAR().fecha, mesA = hoyF.slice(0,7), ant = moverMes(mesA, -1);
+  const ejemplo = {nombre:"Juan", puntos:520, fechaNacimiento:`1990-${mesA.slice(5)}-15`, visitas:[2,5,8,12,15,19,23].map(d => `${ant}-${String(d).padStart(2,"0")}`)};
+  const premio = [...S.premios].filter(p=>p.activo).sort((a,b)=>a.puntos-b.puntos)[0];
+  const datos = tipo === "nivel" ? datosResumenMes(ejemplo, cfg, S.premios, `${mesA}-01`) : {premio:premio?.nombre||"Medialuna", puntos:fmtPts(premio?.puntos||300)};
+  const m = armarAviso(tipo, cfg, {nombre:"Juan", codigo:"JUAN42", ...datos});
+  hoja(`<h3>Ejemplo: ${esc(AVISOS.find(a=>a[0]===tipo)[1])}</h3><p class="ayuda">Asunto: <b>${esc(m.asunto)}</b> · Para: juan@gmail.com</p>${cuerpoMail(m, tipo, datos)}
+    <div class="acciones">${borrador ? `<button class="btn" data-a="volver-editar">Seguir editando</button>` : `<button class="btn sec" data-a="editar-mail" data-id="${tipo}">Editar texto</button>`}<button class="btn sec" data-a="cerrar-hoja">Cerrar</button></div>`);
+}
+function abrirEditorMail(tipo, valores){
+  const t = valores || textoMail(tipo, S.config);
+  hoja(`<h3>Mail: ${esc(AVISOS.find(a=>a[0]===tipo)[1])}</h3>
+    <form id="f-mail" data-id="${tipo}" novalidate>
+      <label for="e-asunto">Asunto</label><input id="e-asunto" value="${esc(t.asunto)}">
+      <label for="e-texto">Texto</label><textarea id="e-texto" style="min-height:240px">${esc(t.texto)}</textarea>
+      <p class="ayuda">Dejá una línea en blanco entre párrafos. Podés usar: ${VARIABLES_MAIL}</p>
+      <div class="acciones">
+        <button class="btn" type="submit">Guardar</button>
+        <button class="btn sec" type="button" data-a="probar-mail">Ver cómo queda</button>
+        <button class="link" type="button" data-a="restaurar-mail" data-id="${tipo}">Volver al texto original</button>
+      </div>
+    </form>`);
+}
+
+document.addEventListener("click", async ev => {
+  const el = ev.target.closest("[data-a]"); if (!el) return;
+  const a = el.dataset.a;
+  if (a==="cerrar-hoja" && ev.target !== el && el.classList.contains("velo")) return;
+  switch(a){
+    case "login": if (api.demo) loginDemo(); else api.login().catch(()=>toast("No se pudo ingresar. Si estás en Instagram, abrí el link en Chrome o Safari.", true)); break;
+    case "demo-cliente": { const em = $("#d-email").value.trim(); if (!/^\S+@\S+\.\S+$/.test(em)) return toast("Poné un email válido", true); S.modoStaff = true; api.login(em); break; }
+    case "demo-login": api.login(el.dataset.id); break;
+    case "logout": S.tab = null; S.tmp = {}; S.modoStaff = true; api.logout(); break;
+    case "cerrar-hoja": cerrarHoja(); break;
+    case "tab":
+      S.tab = el.dataset.v; S.socios.msg = undefined;
+      if (S.vista === "cliente" && S.tab === "premios") S.tmp.misSol = await api.misSolicitudes(S.user.uid).catch(()=>S.tmp.misSol||[]);
+      if (S.vista === "cliente") S.cliente = await api.getCliente(S.user.uid).catch(()=>S.cliente) || S.cliente;
+      render(); break;
+    case "cambiar-modo":
+      if (S.vista==="staff"){ S.modoStaff = false; S.cliente = await api.getCliente(S.user.uid); S.vista = S.cliente ? "cliente" : "registro"; S.tab = "premios"; }
+      else { S.modoStaff = true; S.vista = "staff"; S.tab = "cargar"; S.premios = await api.listPremios(); }
+      render(); break;
+    case "confirmar-carga": confirmarCarga(el); break;
+    case "pedir-canje": pedirCanje(el.dataset.id); break;
+    case "confirmar-canje": confirmarCanje(el); break;
+    case "pedir-beneficio": pedirBeneficio(el.dataset.id); break;
+    case "confirmar-beneficio": confirmarBeneficio(el); break;
+    case "editar-premio": editarPremio(el.dataset.id); break;
+    case "borrar-premio": await api.deletePremio(el.dataset.id); S.premios = await api.listPremios(); cerrarHoja(); toast("Premio eliminado"); render(); break;
+    case "premios-sugeridos": {
+      const ya = new Set(S.premios.map(p=>p.nombre.toLowerCase())), nuevos = PREMIOS_SUGERIDOS.filter(p=>!ya.has(p.nombre.toLowerCase()));
+      if (!nuevos.length) return toast("Ya tenés cargado todo el catálogo de Nohel.");
+      for (const p of nuevos) await api.savePremio({...p});
+      S.premios = await api.listPremios(); toast(`Cargados ${nuevos.length} premios del catálogo de Nohel.`); render(); break;
+    }
+    case "quitar-staff":
+      hoja(`<h3>Quitar acceso</h3><p>${esc(el.dataset.id)} ya no va a poder cargar puntos ni validar canjes.</p><div class="acciones"><button class="btn" data-a="confirmar-quitar-staff" data-id="${esc(el.dataset.id)}">Quitar acceso</button><button class="btn sec" data-a="cerrar-hoja">Cancelar</button></div>`); break;
+    case "confirmar-quitar-staff": await api.deleteStaff(el.dataset.id); cerrarHoja(); toast("Acceso quitado"); render(); break;
+    case "confirmar-borrar-premio": {
+      const p = S.premios.find(x => x.id === el.dataset.id);
+      hoja(`<h3>Eliminar premio</h3><p>¿Seguro que querés eliminar <b>${esc(p?.nombre||"")}</b>? No se puede deshacer. Si solo querés esconderlo, destildá "Visible para los clientes".</p><div class="acciones"><button class="btn" data-a="borrar-premio" data-id="${esc(el.dataset.id)}" style="background:var(--error);color:#fff">Eliminar</button><button class="btn sec" data-a="cerrar-hoja">Cancelar</button></div>`); break;
+    }
+    case "quitar-foto": S.tmp.fotoPremio = ""; $("#p-foto-prev").innerHTML = `<span class="ayuda">Sin foto: se muestra un ícono.</span>`; break;
+    case "quitar-ticket": S.tmp.ticket = null; S.tmp.ocrId = (S.tmp.ocrId||0) + 1; $("#c-ticket-prev").innerHTML = ""; $("#c-ocr").textContent = ""; break;
+    case "ver-ticket": {
+      hoja(`<h3>Ticket</h3><div class="vacio">Cargando…</div>`);
+      const img = await api.verTicket(el.dataset.id).catch(()=>null);
+      if ($(".hoja")) $(".hoja").innerHTML = `<h3>Ticket</h3>${img ? `<div class="foto-prev"><img src="${esc(img)}" alt="Ticket" style="max-height:70vh"></div>` : `<div class="vacio">No se encontró la foto.</div>`}<div class="acciones"><button class="btn sec" data-a="cerrar-hoja">Cerrar</button></div>`;
+      break;
+    }
+    case "refrescar": pintarPedidos(); break;
+    case "validar-pedido": {
+      const p = (S.tmp.pedidos||[]).find(x => x.id === el.dataset.id); if (!p) return;
+      hoja(`<h3>Validar canje</h3><p><b>${esc(p.premioNombre)}</b> para ${esc(p.nombre)} (DNI ${fmtDni(p.dni)})</p>
+        <p>Pedile que te muestre el código en su teléfono. Tiene que decir:</p><div class="codigo-canje">${esc(p.codigo)}</div>
+        <p class="ayuda">Se descuentan ${fmtPts(p.puntos)} puntos al confirmar.</p>
+        <div class="acciones"><button class="btn" data-a="confirmar-pedido" data-id="${esc(p.id)}">El código coincide: entregar</button><button class="btn sec" data-a="cerrar-hoja">Cancelar</button></div>`); break;
+    }
+    case "confirmar-pedido": case "rechazar-pedido": {
+      const ok = a === "confirmar-pedido"; el.disabled = true;
+      try { await api.resolverSolicitud(el.dataset.id, ok, S.user.email); cerrarHoja(); toast(ok ? "Canje validado ✔ Entregá el premio" : "Pedido rechazado"); }
+      catch(e){ cerrarHoja(); toast(e.message || "No se pudo resolver el pedido.", true); }
+      pintarPedidos(); break;
+    }
+    case "pedir-solicitud": {
+      const p = S.premios.find(x => x.id === el.dataset.id); if (!p) return;
+      hoja(`<h3>Canjear ${esc(p.nombre)}</h3><div class="item" style="margin-top:12px"><div class="ico grande-ico">${icoPremio(p)}</div><div class="info"><div class="nom">${esc(p.nombre)}</div><div class="desc">${fmtPts(p.puntos)} puntos</div></div></div>
+        <p>Te damos un código para mostrar en caja o al mozo. Los puntos se descuentan cuando te entregan el premio. El pedido vence en 24 horas.</p>
+        <div class="acciones"><button class="btn" data-a="confirmar-solicitud" data-id="${esc(p.id)}">Pedir canje</button><button class="btn sec" data-a="cerrar-hoja">Cancelar</button></div>`); break;
+    }
+    case "confirmar-solicitud": {
+      const p = S.premios.find(x => x.id === el.dataset.id); el.disabled = true;
+      try { await api.crearSolicitud(S.user.uid, p); S.tmp.misSol = await api.misSolicitudes(S.user.uid); cerrarHoja(); toast("¡Listo! Mostrá el código en caja"); render(); }
+      catch(e){ cerrarHoja(); toast(e.message || "No se pudo pedir el canje.", true); }
+      break;
+    }
+    case "cancelar-pedido": await api.cancelarSolicitud(el.dataset.id).catch(()=>{}); S.tmp.misSol = await api.misSolicitudes(S.user.uid).catch(()=>[]); toast("Pedido cancelado"); render(); break;
+    case "reiniciar-demo": await api.reiniciarDemo(); toast("Demo reiniciada"); api.logout(); break;
+    case "copiar-link": copiar(linkInvitacion(S.cliente.codigo), "Link copiado"); break;
+    case "ver-mail": verMail(el.dataset.id); break;
+    case "editar-mail": abrirEditorMail(el.dataset.id); break;
+    case "probar-mail": { const f = $("#f-mail"), d = {asunto:$("#e-asunto").value, texto:$("#e-texto").value}; S.tmp.borradorMail = {tipo:f.dataset.id, ...d}; verMail(f.dataset.id, d); break; }
+    case "volver-editar": { const d = S.tmp.borradorMail; abrirEditorMail(d.tipo, d); break; }
+    case "restaurar-mail": {
+      const tipo = el.dataset.id, tm = {...(S.config.textosMail||{})}; delete tm[tipo];
+      await api.setConfig({textosMail:tm}); S.config.textosMail = tm; cerrarHoja(); toast("Texto original restaurado"); break;
+    }
+    case "filtro-socios": S.socios.filtro = el.dataset.v; S.socios.msg = undefined; render(); break;
+    case "guardar-msg": {
+      const k = S.socios.filtro==="cumple" ? "msgCumple" : "msgVuelta", v = $("#m-texto").value;
+      await api.setConfig({[k]:v}); S.config[k] = v; toast("Mensaje guardado"); break;
+    }
+    case "copiar-numeros": {
+      const l = sociosFiltrados(S.tmp.clientes||[]).filter(c=>c.whatsapp).map(c=>`+${c.whatsapp}`);
+      if (!l.length) return toast("No hay números en esta lista.", true);
+      copiar(l.join("\n"), `${l.length} números copiados`); break;
+    }
+    case "exportar-csv": {
+      const hoy = ahoraAR().fecha, l = sociosFiltrados(S.tmp.clientes||[]);
+      const filas = [["Nombre","Apellido","DNI","WhatsApp","Cumpleaños","Email","Puntos","Nivel","Última visita"]].concat(
+        l.map(c => [c.nombre, c.apellido, c.dni, c.whatsapp?`+${c.whatsapp}`:"", c.fechaNacimiento, c.email, c.puntos, nivelDe(c,S.config,hoy).nivel.nombre, ultimaCompraDe(c)||""]));
+      copiar(filas.map(f => f.map(v => `"${String(v).replace(/"/g,'""')}"`).join("\t")).join("\n"), "Planilla copiada: pegala en Excel o Google Sheets"); break;
+    }
+  }
+});
+
+document.addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const f = ev.target;
+  if (f.id==="f-registro") enviarRegistro();
+  if (f.id==="f-cargar") enviarCarga();
+  if (f.id==="f-buscar-canje") buscarCanje();
+  if (f.id==="f-premio") guardarPremio(f);
+  if (f.id==="f-config") guardarConfig();
+  if (f.id==="f-mail"){
+    const tipo = f.dataset.id, asunto = $("#e-asunto").value.trim(), texto = $("#e-texto").value.trim();
+    if (!asunto || !texto) return toast("El asunto y el texto no pueden quedar vacíos.", true);
+    const tm = {...(S.config.textosMail||{}), [tipo]:{asunto, texto}};
+    try { await api.setConfig({textosMail:tm}); S.config.textosMail = tm; cerrarHoja(); toast("Mail guardado"); }
+    catch(e){ toast("No se pudo guardar.", true); }
+  }
+  if (f.id==="f-staff"){
+    const em = $("#s-email").value.trim().toLowerCase(), e = $("#s-err");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return e.textContent = "Poné un mail válido (ej: nombre@gmail.com).";
+    if (em === DUENA) return e.textContent = "Ese es tu mail: ya tenés acceso total.";
+    const ya = await api.listStaff().catch(()=>[]);
+    if (ya.some(x => x.email === em)) return e.textContent = "Esa persona ya tiene acceso.";
+    try { await api.saveStaff(em); toast("Acceso dado: ya puede entrar con su Gmail"); render(); }
+    catch(_){ e.textContent = "No se pudo guardar."; }
+  }
+});
+
+document.addEventListener("change", async ev => {
+  const f = ev.target.files?.[0]; if (!f) return;
+  if (ev.target.id === "p-foto"){
+    try { S.tmp.fotoPremio = await comprimirImagen(f, 480, 0.72); $("#p-foto-prev").innerHTML = `<img src="${S.tmp.fotoPremio}" alt="">`; }
+    catch(e){ toast(e.message, true); }
+  }
+  if (ev.target.id === "c-ticket"){
+    const ocr = $("#c-ocr"), miId = S.tmp.ocrId = (S.tmp.ocrId||0) + 1;
+    try { S.tmp.ticket = await comprimirImagen(f, 1100, 0.62); }
+    catch(e){ return toast(e.message, true); }
+    $("#c-ticket-prev").innerHTML = `<img src="${S.tmp.ticket}" alt="Ticket"><button type="button" class="link" data-a="quitar-ticket">Quitar foto</button>`;
+    ocr.textContent = "Leyendo el total del ticket…";
+    try {
+      const monto = await leerMontoTicket(S.tmp.ticket);
+      if (S.tmp.ocrId !== miId || !$("#c-ocr")) return;
+      if (monto){ $("#c-monto").value = Math.round(monto).toLocaleString("es-AR"); $("#c-monto").dispatchEvent(new Event("input", {bubbles:true})); $("#c-ocr").textContent = `Leímos ${fmtPesos(monto)} del ticket. Revisalo antes de continuar.`; }
+      else $("#c-ocr").textContent = "No encontramos el total en la foto: ingresalo a mano.";
+    } catch(e){ if (S.tmp.ocrId === miId && $("#c-ocr")) $("#c-ocr").textContent = "No se pudo leer el ticket automáticamente: ingresá el monto a mano."; }
+    ev.target.value = "";
+  }
+});
+
+document.addEventListener("input", ev => {
+  const id = ev.target.id;
+  if (["r-dni","c-dni","k-dni"].includes(id)) ev.target.value = soloDigitos(ev.target.value).slice(0,8);
+  if (id === "c-monto"){
+    const v = parseMonto(ev.target.value), base = Math.floor(v / S.config.pesosPorPunto);
+    $("#c-preview").textContent = v > 0 ? `Suma ${fmtPts(base)} puntos, más el extra de su nivel` : `1 punto cada ${fmtPesos(S.config.pesosPorPunto)}, más el extra de su nivel`;
+  }
+  if (id === "m-texto"){ S.socios.msg = ev.target.value; clearTimeout(S.tmp.t); S.tmp.t = setTimeout(pintarSocios, 300); }
+  if (id === "m-busca"){ S.socios.busca = ev.target.value; pintarSocios(); }
+});
+
+/* ---------- refresco: pedidos pendientes en caja y estado del cliente al volver a la app ---------- */
+setInterval(() => { if (document.visibilityState === "visible" && S.vista === "staff" && S.tab === "canjear" && !$(".hoja")) pintarPedidos(); }, 20000);
+document.addEventListener("visibilitychange", async () => {
+  if (document.visibilityState !== "visible" || S.vista !== "cliente" || !S.user || $(".hoja")) return;
+  const [c, sol] = await Promise.all([api.getCliente(S.user.uid).catch(()=>null), api.misSolicitudes(S.user.uid).catch(()=>null)]);
+  if (c) S.cliente = c; if (sol) S.tmp.misSol = sol;
+  if (S.vista === "cliente") render();
+});
+window.addEventListener("hashchange", () => { const m = location.hash.match(/ref-([A-Z0-9]{6})/i); if (m){ S.ref = m[1].toUpperCase(); if (S.vista === "login" || S.vista === "registro") render(); } });
+
+/* ---------- arranque ---------- */
+(async () => {
+  try { api = FIREBASE_CONFIG ? await firebaseApi(FIREBASE_CONFIG) : demoApi(); }
+  catch(e){ console.error(e); $("#app").innerHTML = `<div class="card">No se pudo conectar. Revisá tu conexión y recargá la página.</div>`; return; }
+  try { S.config = await api.getConfig(); } catch(_){}
+  api.onUser(alCambiarUsuario);
+})();
+</script>
+</body>
+</html>
